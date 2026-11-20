@@ -90,11 +90,11 @@
 
   .card { background: var(--surface); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); }
   .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; flex-shrink: 0; }
-  .metric-card { padding: 10px 14px; border-top: 3px solid transparent; }
-  .metric-card.accent-navy { border-top-color: var(--navy); }
-  .metric-card.accent-amber { border-top-color: #f59e0b; }
-  .metric-card.accent-red { border-top-color: #ef4444; }
-  .metric-card.accent-green { border-top-color: var(--green); }
+  .metric-card { padding: 10px 14px; border: 1px solid var(--border-subtle); }
+  .metric-card.accent-navy { background: #f1f5f9; border-color: #dbe3ec; }
+  .metric-card.accent-amber { background: #fffbeb; border-color: #fde68a; }
+  .metric-card.accent-red { background: #fef2f2; border-color: #fecaca; }
+  .metric-card.accent-green { background: #f0fdf4; border-color: #bbf7d0; }
   .metric-card .caption { font-size: 10.5px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
   .metric-card .val { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 2px; color: var(--text-main); }
   .metric-card .sub-val { font-size: 10px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
