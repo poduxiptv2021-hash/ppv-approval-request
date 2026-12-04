@@ -206,7 +206,36 @@
   .form-group input, .form-group select, .form-group textarea { padding: 6px 10px; background: var(--surface); border: 1px solid var(--border-subtle); font-size: 12px; outline: none; }
   .form-group textarea { min-height: 60px; resize: vertical; }
   .route-preview-box { background: var(--green-subtle); border: 1px solid var(--green-border); padding: 8px 12px; color: var(--green-dark); font-size: 11px; font-weight: 600; }
+    .quotation-section { grid-column: 1 / -1; border: 1px solid var(--border-subtle); background: #f8fafc; padding: 10px 12px; }
+    .quotation-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+    .quotation-head strong { font-size:11px; color:var(--navy); }
+    .quotation-table { table-layout:fixed !important; width:100%; border-collapse:collapse; background:#fff; }
+    .quotation-table th, .quotation-table td { border:1px solid var(--border-subtle); padding:5px 6px; vertical-align:middle; }
+    .quotation-table th { position:static; background:#eef2f7; font-size:10px; color:var(--text-muted); text-transform:uppercase; }
+    .quotation-table td { background:#fff; }
+    .quotation-table input[type="text"], .quotation-table input[type="number"] { width:100%; height:30px; padding:4px 7px; border:1px solid var(--border-subtle); font-size:11.5px; }
+    .quotation-table input[type="radio"] { width:16px; height:16px; accent-color:var(--green); }
+    .quotation-table .q-center { text-align:center; }
+    .quotation-table .q-remove { color:#b91c1c; font-weight:700; font-size:16px; line-height:1; }
+    .quotation-display-table { margin-top:5px; table-layout:fixed !important; }
+    .quotation-display-table th, .quotation-display-table td { border:1px solid var(--border-subtle); padding:6px 8px; font-size:11px; vertical-align:top; }
+    .quotation-display-table th { position:static; background:#f1f5f9; font-size:9.5px; }
+    .quotation-display-table tr.chosen td { background:var(--green-subtle); color:var(--green-dark); font-weight:600; }
   .form-fixed-footer { padding: 8px 18px; background: #f8fafc; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+
+
+  body.view-login .login-left-panel { text-align: center; align-items: center; }
+  body.view-login .login-left-panel > div { width: 100%; }
+  body.view-login .login-header-group { justify-content: center; }
+  body.view-login .login-intro { text-align: center; }
+  body.view-login #traditional-login-form { margin-left: auto !important; margin-right: auto !important; }
+  body.view-login #traditional-login-form .form-group { text-align: left; }
+  body.view-login #traditional-login-form label { display: block; text-align: left; }
+  body.view-login #login-site-select,
+  body.view-login #login-account-select { text-align: left; text-align-last: left; padding-left: 10px; }
+  body.view-login #login-site-select option,
+  body.view-login #login-account-select option { text-align: left; }
+  body.view-login .login-left-panel > div:last-child { text-align: center; }
 
   .login-container { width: 100%; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: radial-gradient(circle at 15% 20%, #152b4d 0%, #091322 80%); }
   .login-box { width: 100%; max-width: 1040px; background: #fff; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45); display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; }
@@ -222,58 +251,34 @@
   .demo-account-card.mgr-card { border-left: 3px solid var(--navy); }
   .demo-account-card.usr-card { border-left: 3px solid var(--green); }
 
-  .toast { position: fixed; bottom: 18px; right: 20px; background: var(--navy); color: #fff; padding: 9px 16px; font-size: 12px; font-weight: 600; z-index: 1000; border-left: 4px solid var(--green); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); right: auto; max-width: min(560px, calc(100vw - 32px)); text-align: center; background: var(--navy); color: #fff; padding: 9px 16px; font-size: 12px; font-weight: 600; z-index: 1000; border-left: 4px solid var(--green); box-shadow: 0 8px 24px rgba(15,31,56,0.22); }
 </style>
 </head>
 <body class="view-login">
 <div id="app"></div>
 <div id="toast"></div>
 <script>
-const SITES = ["Mayang Mall", "Nu Sentral", "NU Empire", "The Shore"];
-const DEPTS = ["Operations", "Marketing", "Facilities", "Finance", "Leasing", "Other"];
-const EXP_CATEGORIES = ["OPEX", "CAPEX", "Marketing", "Event", "Other"];
-const LIMIT = 50000;
-const SLA = 3;
-const FLOW_BASE = ["Site Manager", "HQ", "HOD"];
-const FLOW_HIGH = ["Site Manager", "HQ", "HOD", "HOC"];
-const WHO = { "Site User": "Site User", "Site Manager": "Site Manager", "HQ": "HQ", "HOD": "HOD", "HOC": "HOC" };
+const FLOW_URLS = Object.freeze({
+  portalUsers: "https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/a214c46dba0149cd8b7bc36d98406285/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Q8UQxiWMQmqdRppDz7fnyT52l4C-zOiyKObKsenolgE",
+  requests: "https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/6d31e9b21da94323b5d2ac8334fe86b4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=4yw2dv8TPFOVlmH4poqSP6NTzIzMvgju4gbcf9igPPk",
+  submitRequest: "https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/e10507c8ae5d472aaa9b613cc49e38f2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=SNA4ypkjABm2W5i_NakGouBILzDLI1LZKzuM3G0yckw",
+  approvalAction: "https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/45bb887d16bb4ef29606547d6187b84d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Dh_lK5i_7l_sJE33bBStudAXsf5nBpdNSNjzbuo5bKU"
+});
+const SITES = ["Mayang Mall", "Nu Sentral", "Nu Empire", "The Shore"];
+  const DEPTS = ["Operations", "Marketing", "Facilities", "Finance", "Leasing", "Other"];
+  const EXP_CATEGORIES = ["OPEX", "CAPEX"];
+  const PROCUREMENT_METHODS = ["Open Tender", "Selective Tender", "Single Sourcing"];
+  const SLA = 3;
+  const BASE_APPROVAL_FLOW = ["Site Manager", "Center Manager", "HQ Reviewer", "HOD", "HOC"];
+  const WHO = { "Site User": "Site User", "Site Manager": "Site Manager", "Center Manager": "Center Manager", "HQ Reviewer": "HQ Reviewer", "HOD": "Head of Department (HOD)", "HOC": "Head of Company (HOC)", "CFO": "Chief Financial Officer (CFO)", "GMD": "Group Managing Director (GMD)" };
+  let ACCOUNTS = [];
+let portalUsersLoaded = false;
+let portalUsersLoading = false;
+const SITE_MANAGERS = {};
 
-const ACCOUNTS = [
-  { id: "hq-admin", name: "Siti Suhaily Md Idris", email: "siti.idris@phb.com.my", role: "Head of Department", compactRole: "HOD", site: "All Sites", department: "Executive Management", roleType: "hq", authorityStage: "HOD" },
-  { id: "hq-reviewer", name: "Rose Azreen Rosli", email: "rose.rosli@phb.com.my", role: "HQ Reviewer", compactRole: "HQ", site: "All Sites", department: "Headquarters", roleType: "hq", authorityStage: "HQ" },
-  { id: "hoc-approver", name: "Fauziah Mohd Azali", email: "fauziah.azali@phb.com.my", role: "Head of Committee", compactRole: "HOC", site: "All Sites", department: "Executive Committee", roleType: "hq", authorityStage: "HOC" },
-  { id: "mgr-mayang", name: "Ariffin Hanif Tokiran", email: "ariffin.tokiran@phb.com.my", role: "Site Manager", compactRole: "Site Manager", site: "Mayang Mall", department: "Centre Management", roleType: "manager" },
-  { id: "mgr-nusentral", name: "Izwan Abdullah", email: "izwan.abdullah@phb.com.my", role: "Site Manager", compactRole: "Site Manager", site: "Nu Sentral", department: "Centre Management", roleType: "manager" },
-  { id: "mgr-nuempire", name: "Saari Baharom", email: "saari.baharom@phb.com.my", role: "Site Manager", compactRole: "Site Manager", site: "NU Empire", department: "Centre Management", roleType: "manager" },
-  { id: "mgr-theshore", name: "Anita Harun", email: "anita.harun@phb.com.my", role: "Site Manager", compactRole: "Site Manager", site: "The Shore", department: "Centre Management", roleType: "manager" },
-  { id: "usr-mayang", name: "Aina Rahman", email: "operations@mayangmall.phb.com.my", role: "Site User", compactRole: "Site User", site: "Mayang Mall", department: "Operations", roleType: "user" },
-  { id: "usr-nusentral", name: "Nur Izzati", email: "operations@nusentral.phb.com.my", role: "Site User", compactRole: "Site User", site: "Nu Sentral", department: "Operations", roleType: "user" },
-  { id: "usr-nuempire", name: "Siti Farhana", email: "facilities@nuempire.phb.com.my", role: "Site User", compactRole: "Site User", site: "NU Empire", department: "Facilities", roleType: "user" },
-  { id: "usr-theshore", name: "Amir Hakim", email: "operations@theshore.phb.com.my", role: "Site User", compactRole: "Site User", site: "The Shore", department: "Operations", roleType: "user" }
-];
-
-const SITE_MANAGERS = { "Mayang Mall": "Ariffin Hanif Tokiran", "Nu Sentral": "Izwan Abdullah", "NU Empire": "Saari Baharom", "The Shore": "Anita Harun" };
-const C = (s, by, d, time, t, k) => ({ stage: s, by, date: d, time: time || "10:30:00 AM", text: t, kind: k || "ok" });
-
-const SEED = [
-  { id: "AR-2026-0148", site: "Mayang Mall", requester: "Aina Rahman", email: "operations@mayangmall.phb.com.my", department: "Operations", date: "2026-10-20", submittedTime: "09:18:32 AM", type: "OPEX", procurement: "Quotation", pj: "Evaluated 3 signage suppliers; lowest responsive bid selected.", file: "https://sharepoint.phb.com.my/docs/AR-0148-signage.pdf", subject: "Directional signage replacement", purpose: "Replacement of common-area directional signage across levels G to 3 to enhance visitor wayfinding.", amount: 18500, status: "Pending", stage: "HOD", comments: [C("Site Manager", "Ariffin Hanif Tokiran", "2026-10-20", "11:15:24 AM", "Endorsed and approved by Site Manager."), C("HQ", "Rose Azreen Rosli", "2026-10-21", "02:40:12 PM", "HQ verified budget and operational requirements.")] },
-  { id: "AR-2026-0147", site: "Nu Sentral", requester: "Nur Izzati", email: "operations@nusentral.phb.com.my", department: "Marketing", date: "2026-10-19", submittedTime: "10:42:15 AM", type: "Marketing", procurement: "Quotation", pj: "Annual festive activation quotes reviewed by marketing team.", file: "https://sharepoint.phb.com.my/docs/AR-0147-activation.pdf", subject: "Festive tenant activation", purpose: "Festive tenant engagement activation, atrium staging setup, and promotional banners for Year-End campaign.", amount: 42500, status: "Pending", stage: "HQ", comments: [C("Site Manager", "Izwan Abdullah", "2026-10-19", "04:12:08 PM", "Approved by Site Manager; routed to HQ for finance validation.")] },
-  { id: "AR-2026-0146", site: "NU Empire", requester: "Siti Farhana", email: "facilities@nuempire.phb.com.my", department: "Facilities", date: "2026-10-18", submittedTime: "08:35:47 AM", type: "CAPEX", procurement: "Tender", pj: "Open tender exercise conducted for central chiller overhaul.", file: "https://sharepoint.phb.com.my/docs/AR-0146-chillers.pdf", subject: "Building systems PPM", purpose: "Annual preventive maintenance and equipment overhaul for chillers and central mechanical systems.", amount: 62000, status: "Pending", stage: "HOC", comments: [C("Site Manager", "Saari Baharom", "2026-10-18", "09:45:10 AM", "Checked and approved by Site Manager."), C("HQ", "Rose Azreen Rosli", "2026-10-19", "11:20:44 AM", "HQ financial checks completed."), C("HOD", "Siti Suhaily Md Idris", "2026-10-20", "03:15:30 PM", "Exceeds RM50,000 threshold; approved by HOD, escalates to HOC.")] },
-  { id: "AR-2026-0145", site: "The Shore", requester: "Amir Hakim", email: "operations@theshore.phb.com.my", department: "Operations", date: "2026-10-17", type: "OPEX", procurement: "Direct Purchase", pj: "Original equipment manufacturer security reader replacement.", file: "https://sharepoint.phb.com.my/docs/AR-0145-readers.pdf", subject: "Access control readers", purpose: "Replace faulty RFID access readers in server room and secure management back-of-house access points.", amount: 9800, status: "Approved", stage: "Completed", comments: [C("Site Manager", "Anita Harun", "2026-10-17", "11:04:59 PM", "Site Manager approved."), C("HQ", "Rose Azreen Rosli", "2026-10-18", "09:32:15 AM", "HQ review compliant."), C("HOD", "Siti Suhaily Md Idris", "2026-10-18", "04:15:20 PM", "Final approval granted by HOD (<= RM50,000).")] },
-  { id: "AR-2026-0144", site: "Mayang Mall", requester: "Aina Rahman", email: "operations@mayangmall.phb.com.my", department: "Marketing", date: "2026-10-16", submittedTime: "11:08:26 AM", type: "Event", procurement: "Quotation", pj: "Event organizer quotation and staging costs benchmarked.", file: "https://sharepoint.phb.com.my/docs/AR-0144-eco-bazaar.pdf", subject: "Weekend community eco-bazaar", purpose: "Eco-bazaar and tenant retail push weekend event including booth rental and licensing.", amount: 12500, status: "Pending", stage: "Site Manager", comments: [] },
-  { id: "AR-2026-0143", site: "Nu Sentral", requester: "Nur Izzati", email: "operations@nusentral.phb.com.my", department: "Facilities", date: "2026-10-15", submittedTime: "02:22:54 PM", type: "OPEX", procurement: "Quotation", pj: "Pump servicing quotations from certified MEP contractors.", file: "https://sharepoint.phb.com.my/docs/AR-0143-pumps.pdf", subject: "Quarterly pump servicing", purpose: "Quarterly servicing of drainage pumps and basement sump pits.", amount: 28000, status: "Returned", stage: "Site User", comments: [C("Site Manager", "Izwan Abdullah", "2026-10-15", "03:55:12 PM", "Please attach revised vendor quotation with scope of pump overhaul.", "rt")] },
-  { id: "AR-2026-0142", site: "NU Empire", requester: "Siti Farhana", email: "facilities@nuempire.phb.com.my", department: "Operations", date: "2026-10-14", submittedTime: "09:47:11 AM", type: "OPEX", procurement: "Panel / Contract", pj: "Term contract supplier catalog rate.", file: "https://sharepoint.phb.com.my/docs/AR-0142-consumables.pdf", subject: "Operations consumables", purpose: "Replenishment of safety gear, emergency signage, and facilities consumables.", amount: 4700, status: "Approved", stage: "Completed", comments: [C("Site Manager", "Saari Baharom", "2026-10-14", "10:14:02 AM", "Site Manager approval granted."), C("HQ", "Rose Azreen Rosli", "2026-10-15", "11:05:40 AM", "HQ review clear."), C("HOD", "Siti Suhaily Md Idris", "2026-10-15", "02:30:18 PM", "Final approval granted by HOD.")] },
-  { id: "AR-2026-0141", site: "The Shore", requester: "Amir Hakim", email: "operations@theshore.phb.com.my", department: "Marketing", date: "2026-10-13", submittedTime: "03:16:39 PM", type: "Other", procurement: "Quotation", pj: "Media agency quotations for Q4 programmatic push.", file: "https://sharepoint.phb.com.my/docs/AR-0141-digital.pdf", subject: "Local digital campaign", purpose: "Hyper-local programmatic digital advertising and media buying.", amount: 53000, status: "Rejected", stage: "Closed", comments: [C("Site Manager", "Anita Harun", "2026-10-13", "01:20:15 PM", "Endorsed by Site Manager."), C("HQ", "Rose Azreen Rosli", "2026-10-15", "09:44:00 AM", "HQ reviewed."), C("HOD", "Siti Suhaily Md Idris", "2026-10-16", "05:10:45 PM", "Campaign ROI does not justify budget allocation at this juncture. Rejected.", "no")] }
-];
-
-const STORAGE_KEY = "phbpv_reqs_ar_v20_reject";
-const AUTH_KEY = "phbpv_auth_ar_v20";
+const AUTH_KEY = "phbpv_auth_ar_sharepoint_v1";
 const OFFICIAL_LOGO_URL = "https://phbpv.com.my/wp-content/uploads/2025/06/logoreceipt.png";
-
-let reqs;
-try { reqs = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e){}
-if(!Array.isArray(reqs)) reqs = JSON.parse(JSON.stringify(SEED));
-
+let reqs = [];
 let currentUser = null;
 try {
   const cached = localStorage.getItem(AUTH_KEY);
@@ -297,7 +302,7 @@ const S = {
   isEditingReturned: false
 };
 
-const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reqs)); } catch(e){} };
+const save = () => {};
 const saveUser = () => {
   try {
     if(currentUser) localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
@@ -311,10 +316,16 @@ const rm = n => "RM " + Number(n || 0).toLocaleString("en-MY", { minimumFraction
 const fd = s => s ? new Date(s + "T00:00:00").toLocaleDateString("en-MY", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 const iso = () => new Date().toISOString().slice(0, 10);
 const nowTime = () => new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
-const flow = a => (a > LIMIT ? FLOW_HIGH : FLOW_BASE);
-
-const cls = s => ({ Pending: "p", Approved: "a", Returned: "r", Rejected: "j" }[s] || "p");
-const lab = s => s === "Pending" ? "PENDING" : s === "Approved" ? "APPROVED" : s === "Returned" ? "RETURNED" : s === "Rejected" ? "REJECTED" : s;
+const flow = requestOrAmount => {
+    const base = [...BASE_APPROVAL_FLOW];
+    if (!requestOrAmount || typeof requestOrAmount !== "object") return base;
+    const finalStage = String(requestOrAmount.finalApprovalStage || "").trim().toUpperCase();
+    if (finalStage === "CFO") return [...base, "CFO"];
+    if (finalStage === "GMD") return [...base, "GMD"];
+    return base;
+  };
+const cls = s => ({ Pending: "p", Approved: "a", Rejected: "j" }[s] || "p");
+const lab = s => s === "Pending" ? "PENDING" : s === "Approved" ? "APPROVED" : s === "Rejected" ? "REJECTED" : s;
 
 const age = r => {
   if (r.status !== "Pending") return 0;
@@ -332,7 +343,7 @@ function getVisibleRequisitions() {
 function canUserTakeDecision(r) {
   if (!currentUser || r.status !== "Pending") return false;
   if (currentUser.roleType === "user") return false;
-  if (currentUser.roleType === "manager") return r.site === currentUser.site && r.stage === "Site Manager";
+  if (currentUser.roleType === "manager") return r.site === currentUser.site && r.stage === currentUser.authorityStage;
   if (currentUser.roleType === "hq") return r.stage === currentUser.authorityStage;
   return false;
 }
@@ -344,7 +355,7 @@ function canUserEditReturned(r) {
 
 function getUserActionQueue() {
   if (!currentUser) return [];
-  if (currentUser.roleType === "user") return getVisibleRequisitions().filter(r => r.status === "Returned");
+  if (currentUser.roleType === "user") return [];
   return getVisibleRequisitions().filter(r => canUserTakeDecision(r));
 }
 
@@ -355,7 +366,151 @@ const toast = m => {
   setTimeout(() => { if($("toast")) $("toast").innerHTML = ""; }, 3200);
 };
 
-function loginAs(accountId) {
+function normalizeRoleCode(value) {
+  return String(value || "").trim();
+}
+function roleTypeFromCode(code) {
+  return ["Site User"].includes(code) ? "user" :
+    ["Site Manager", "Center Manager"].includes(code) ? "manager" : "hq";
+}
+function fieldValue(value, fallback = "") {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value !== "object") return value;
+  return value.Value ?? value.value ?? value.Title ?? value.title ?? fallback;
+}
+function mapPortalUser(u) {
+  const code = normalizeRoleCode(u.roleCode || u.compactRole || u.authorityStage || u.role);
+  return {
+    id: String(u.id || u.email || "").trim(),
+    name: u.name || u.userName || u.title || u.email || "Unknown User",
+    email: String(u.email || "").trim(),
+    site: fieldValue(u.site, ""),
+    department: fieldValue(u.department, ""),
+    role: u.role || code,
+    compactRole: code,
+    roleType: roleTypeFromCode(code),
+    authorityStage: u.authorityStage || (code === "Site User" ? "" : code),
+    approvalThreshold: u.approvalThreshold || "NA"
+  };
+}
+async function callFlow(url, payload) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { message: raw }; }
+  if (!response.ok || data.success === false) throw new Error(data.message || `HTTP ${response.status}`);
+  return data;
+}
+async function loadPortalUsers(force = false) {
+  if (portalUsersLoading || (portalUsersLoaded && !force)) return;
+  portalUsersLoading = true;
+  try {
+    const result = await callFlow(FLOW_URLS.portalUsers, { action: "getUsers" });
+    const users = parseJsonArray(result.users);
+    if (!users.length) throw new Error(result.message || "Flow 1 returned no portal users");
+    ACCOUNTS = users.map(mapPortalUser).filter(u => u.id && u.email);
+    if (!ACCOUNTS.length) throw new Error("Flow 1 users were returned, but email or ID fields are missing");
+    portalUsersLoaded = true;
+    if (currentUser) {
+      const refreshed = ACCOUNTS.find(u => u.email.toLowerCase() === String(currentUser.email || "").toLowerCase());
+      if (refreshed) { currentUser = refreshed; saveUser(); }
+      else { currentUser = null; saveUser(); S.view = "login"; }
+    }
+  } catch (error) {
+    console.error("Flow 1 failed", error);
+    window.portalUsersLastError = error.message || String(error);
+    toast(`Unable to load portal users: ${window.portalUsersLastError}`);
+  } finally {
+    portalUsersLoading = false;
+    render();
+  }
+}
+function parseJsonArray(value) {
+  if (Array.isArray(value)) return value;
+  if (!value) return [];
+  try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch (_) { return []; }
+}
+
+function normalizeHistoryEntry(c) {
+  c = c || {};
+  const pick = (...keys) => {
+    for (const key of keys) {
+      const value = c[key];
+      if (value !== undefined && value !== null && value !== "") return value;
+    }
+    return "";
+  };
+  const raw = pick("actionDateTime","ActionDateTime","actionDate","ActionDate","Action Date","created","Created","dateTime","DateTime","Date Time");
+  let date = pick("date","Date","actionDateOnly","ActionDateOnly");
+  let time = pick("time","Time","actionTime","ActionTime","Action Time");
+  if (raw) {
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) {
+      if (!date) date = d.toISOString().slice(0,10);
+      if (!time) time = d.toLocaleTimeString("en-US", {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+    }
+  }
+  const actionValue = fieldValue(pick("kind","action","Action","status","Status","decision","Decision"), "");
+  const action = String(actionValue).trim().toLowerCase();
+  const stageValue = fieldValue(pick("stage","Stage","approvalStage","ApprovalStage","Approval Stage","role","Role"), "");
+  return {
+    stage: stageValue,
+    by: fieldValue(pick("by","By","actionBy","ActionBy","Action By","actionByName","ActionByName","Action By Name","approverName","ApproverName","Approver Name","approver","Approver","title","Title"), ""),
+    date,
+    time,
+    text: fieldValue(pick("text","Text","remarks","Remarks","comment","Comment","comments","Comments","rejectionReason","RejectionReason","Rejection Reason","reason","Reason"), ""),
+    kind: ["reject","rejected","no"].includes(action) ? "no" : ["return","returned","rt"].includes(action) ? "rt" : "ok"
+  };
+}
+function mapRequest(r) {
+  const submitted = r.submittedDate ? new Date(r.submittedDate) : new Date();
+  const site = fieldValue(r.site, "");
+  return {
+    id: r.requestId || r.id || `ITEM-${r.itemId || ""}`,
+    itemId: r.itemId || r.ID || "",
+    site,
+    requester: r.requesterName || r.requester || "",
+    email: r.requesterEmail || r.email || "",
+    department: fieldValue(r.department, ""),
+    subject: r.subject || "",
+    date: isNaN(submitted.getTime()) ? iso() : submitted.toISOString().slice(0,10),
+    submittedTime: isNaN(submitted.getTime()) ? "" : submitted.toLocaleTimeString("en-US", {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}),
+    type: fieldValue(r.expenditureCategory, r.type || "OPEX"),
+    procurement: fieldValue(r.procurementMethod, r.procurement || ""),
+    pj: r.procurementJustification || r.pj || "",
+    purpose: r.businessPurpose || r.purpose || "",
+    amount: Number(r.estimatedAmount || r.amount || 0),
+    budgetAllocation: Number(r.budgetAllocation || 0),
+    quotations: parseJsonArray(r.quotations || r.quotationsJson || r.quotationsJSON),
+    status: fieldValue(r.status, "Pending"),
+    stage: fieldValue(r.currentStage, r.stage || "Site Manager"),
+    finalApprovalStage: fieldValue(r.finalApprovalStage, ""),
+    currentApproverName: r.currentApproverName || "",
+    currentApproverEmail: r.currentApproverEmail || "",
+    file: r.supportingDocumentUrl || r.file || "",
+    comments: parseJsonArray(r.comments || r.approvalHistory || r.history || r.approvalTrail).map(normalizeHistoryEntry)
+  };
+}
+async function loadRequests(showMessage = false) {
+  if (!currentUser || !currentUser.email) { reqs = []; return; }
+  try {
+    if (showMessage) toast("Refreshing requests from SharePoint...");
+    const result = await callFlow(FLOW_URLS.requests, { action: "getRequests", userEmail: currentUser.email });
+    const requests = parseJsonArray(result.requests);
+    reqs = requests.map(mapRequest);
+    if (showMessage) toast(`${reqs.length} request(s) loaded from SharePoint`);
+  } catch (error) {
+    console.error("Flow 2 failed", error);
+    reqs = [];
+    toast(`Unable to load requests: ${error.message}`);
+  }
+  render();
+}
+async function loginAs(accountId) {
   const acc = ACCOUNTS.find(a => a.id === accountId);
   if (acc) {
     currentUser = acc;
@@ -387,48 +542,47 @@ const go = (v, id, scope) => {
   render();
 };
 
-function act(id, kind, text) {
+async function act(id, kind, text) {
   const r = reqs.find(x => x.id === id);
-  if (!r) return;
-  const st = r.stage;
-  const tTime = nowTime();
-
-  if (kind === "rt") {
-    if (!text.trim()) { toast("A comment / justification is mandatory to return for revision"); return; }
-    r.status = "Returned";
-    r.stage = "Site User";
-    r.comments.push({ stage: st, by: `${currentUser.name} (${currentUser.compactRole || currentUser.role})`, date: iso(), time: tTime, text: text.trim(), kind: "rt" });
-    save();
-    toast(`Requisition ${r.id} returned for revision to Site User`);
-    render();
+  if (!r || !currentUser) return;
+  const remarks = String(text || "").trim();
+  if (kind === "no" && !remarks) {
+    toast("A rejection remark / reason is mandatory to reject the requisition");
     return;
   }
-
-  if (kind === "no") {
-    if (!text.trim()) { toast("A rejection remark / reason is mandatory to reject the requisition"); return; }
-    r.status = "Rejected";
-    r.stage = "Closed";
-    r.comments.push({ stage: st, by: `${currentUser.name} (${currentUser.compactRole || currentUser.role})`, date: iso(), time: tTime, text: text.trim(), kind: "no" });
-    save();
-    toast(`Requisition ${r.id} rejected and closed`);
-    render();
-    return;
-  }
-
-  if (kind === "ok") {
-    r.comments.push({ stage: st, by: `${currentUser.name} (${currentUser.compactRole || currentUser.role})`, date: iso(), time: tTime, text: text.trim() || "Approved.", kind: "ok" });
-    const f = flow(r.amount);
-    const i = f.indexOf(st);
-    if (i !== -1 && i + 1 < f.length) {
-      r.stage = f[i + 1];
+  const action = kind === "ok" ? "approve" : "reject";
+  const buttons = Array.from(document.querySelectorAll("[data-do]"));
+  const originalLabels = buttons.map(button => button.textContent);
+  buttons.forEach(button => { button.disabled = true; });
+  const clicked = buttons.find(button => button.dataset.do === kind);
+  if (clicked) clicked.textContent = action === "approve" ? "Processing approval..." : "Processing rejection...";
+  try {
+    toast(`${action === "approve" ? "Submitting approval" : "Submitting rejection"} for ${r.id}...`);
+    const result = await callFlow(FLOW_URLS.approvalAction, {
+      action,
+      requestId: r.id,
+      approverEmail: currentUser.email,
+      remarks: remarks || "Approved."
+    });
+    toast(result.message || `Request ${r.id} processed successfully`);
+    await loadRequests(false);
+    const refreshed = reqs.find(x => x.id === id);
+    if (refreshed) {
+      S.sel = id;
+      S.view = "det";
+      render();
     } else {
-      r.status = "Approved";
-      r.stage = "Completed";
+      S.sel = null;
+      S.view = "list";
+      render();
     }
-    save();
-    toast(`Requisition ${r.id} approved & advanced`);
-    render();
-    return;
+  } catch (error) {
+    console.error("Flow 4 approval action failed", error);
+    toast(`Action failed: ${error.message || "Unable to reach Flow 4"}`);
+    buttons.forEach((button, index) => {
+      button.disabled = false;
+      button.textContent = originalLabels[index];
+    });
   }
 }
 
@@ -448,7 +602,7 @@ function handleResubmitReturned(id, formData) {
   r.pj = formData.get("pj") || r.pj;
   r.file = formData.get("file") || r.file;
   r.status = "Pending";
-  r.stage = FLOW_BASE[0];
+  r.stage = BASE_APPROVAL_FLOW[0];
 
   const author = currentUser ? currentUser.name : r.requester;
   r.comments.push({ stage: "Site User", by: `Resubmitted by Site User ${author}`, date: iso(), time: nowTime(), text: remarks, kind: "ok" });
@@ -458,105 +612,56 @@ function handleResubmitReturned(id, formData) {
   render();
 }
 
-function viewLogin() {
-  return `
-    <div class="login-container">
-      <div class="login-box">
-        <div class="login-left-panel">
-          <div>
-            <div class="login-header-group">
-              <img class="login-logo-img" src="${OFFICIAL_LOGO_URL}" alt="PHB" />
-              <div class="brand-text"><h1>APPROVAL REQUEST (AR)</h1></div>
-            </div>
-            <div class="login-intro">
-              <h3>Requisition Approval Portal</h3>
-              <p>Site User → Site Manager → HQ → HOD → HOC (above RM50k).</p>
-            </div>
-            <form id="traditional-login-form" onsubmit="event.preventDefault(); handleCustomLogin();" style="margin-top:18px;">
-              <div class="form-group" style="margin-bottom:10px;">
-                <label for="login-email">Email Address</label>
-                <input id="login-email" type="email" value="siti.idris@phb.com.my" required style="height:36px;" />
+  function viewLogin() {
+    const loginSites = ["HQ", "Mayang Mall", "Nu Sentral", "Nu Empire", "The Shore"];
+    return `
+      <div class="login-container">
+        <div class="login-box" style="max-width:520px;grid-template-columns:1fr;margin:0 auto;">
+          <div class="login-left-panel" style="border-right:0;min-height:360px;padding:26px 34px;">
+            <div>
+              <div class="login-header-group">
+                <img class="login-logo-img" src="${OFFICIAL_LOGO_URL}" alt="PHB" />
+                <div class="brand-text"><h1>APPROVAL REQUEST (AR)</h1></div>
               </div>
-              <div class="form-group" style="margin-bottom:12px;">
-                <label for="login-account-select">Demo Account Preset</label>
-                <select id="login-account-select" onchange="syncSelectedEmail(this.value)" style="height:36px;">
-                  <optgroup label="Approval Authority">
-                    <option value="hq-reviewer">Rose Azreen Rosli — HQ Reviewer</option>
-                  <option value="hq-admin">Siti Suhaily Md Idris — HOD</option>
-                  <option value="hoc-approver">Fauziah Mohd Azali — HOC</option>
-                  </optgroup>
-                  <optgroup label="Site Managers">
-                    <option value="mgr-mayang">Ariffin Hanif Tokiran — Site Manager (Mayang Mall)</option>
-                    <option value="mgr-nusentral">Izwan Abdullah — Site Manager (Nu Sentral)</option>
-                    <option value="mgr-nuempire">Saari Baharom — Site Manager (NU Empire)</option>
-                    <option value="mgr-theshore">Anita Harun — Site Manager (The Shore)</option>
-                  </optgroup>
-                  <optgroup label="Site Users (Can Edit Returned & Resubmit)">
-                    <option value="usr-nusentral">Nur Izzati — Site User (Nu Sentral)</option>
-                    <option value="usr-mayang">Aina Rahman — Site User (Mayang Mall)</option>
-                    <option value="usr-nuempire">Siti Farhana — Site User (NU Empire)</option>
-                    <option value="usr-theshore">Amir Hakim — Site User (The Shore)</option>
-                  </optgroup>
-                </select>
+              <div class="login-intro">
+                <h3>Requisition Approval Portal</h3>
+                
               </div>
-              <button type="submit" class="btn btn-navy" style="width:100%;height:38px;font-size:12.5px;">Sign In &amp; Enter Portal →</button>
-              <button type="button" class="btn btn-secondary" onclick="resetTestData()" style="width:100%;height:34px;font-size:11.5px;margin-top:8px;color:#b91c1c;border-color:#fecaca;">↻ Reset Test Data</button>
-              <div style="font-size:10px;color:var(--text-muted);margin-top:5px;text-align:center;">Clears saved test changes and restores the original sample data.</div>
-            </form>
-          </div>
-          <div style="font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:12px;margin-top:16px;">
-            © 2026 Pelaburan Hartanah Berhad 200601013065 (732816-U). All Rights Reserved.
+              <form id="traditional-login-form" onsubmit="event.preventDefault(); handleCustomLogin();" style="margin:16px auto 0;max-width:430px;width:100%;">
+                <div class="form-group" style="margin-bottom:12px;">
+                  <label for="login-site-select">Site</label>
+                  <select id="login-site-select" onchange="populateLoginNames(this.value)" required style="height:40px;">
+                    ${loginSites.map(site => `<option value="${site}">${site}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label for="login-account-select">Name</label>
+                  <select id="login-account-select" required style="height:40px;">
+                    ${portalUsersLoading ? `<option value="">Loading users...</option>` : ACCOUNTS.filter(a => a.site === "HQ").map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-navy" style="width:100%;height:40px;font-size:12.5px;">Enter Portal →</button>
+                <button type="button" class="btn btn-secondary" onclick="loadPortalUsers(true)" style="width:100%;height:34px;font-size:11.5px;margin-top:8px;">↻ Refresh Users from SharePoint</button>
+                ${window.portalUsersLastError ? `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;color:#991b1b;border-radius:6px;font-size:11px;word-break:break-word;"><strong>Flow 1 error:</strong> ${esc(window.portalUsersLastError)}</div>` : ``}
+              </form>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:14px;">
+              © 2026 Pelaburan Hartanah Berhad 200601013065 (732816-U). All Rights Reserved.
+            </div>
           </div>
         </div>
-        <div class="login-right-panel">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--navy);display:flex;justify-content:space-between;margin-bottom:4px;">
-            <span>Quick Role Selector</span>
-            <span style="font-size:10px;padding:1px 5px;background:var(--navy);color:#fff;">TEST MATRIX</span>
-          </div>
-          <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Click any account below for instant role demonstration:</p>
-          <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin:6px 0 3px;">👑 Authority / Executive</div>
-          <button type="button" class="demo-account-card hq-card" onclick="loginAs('hoc-approver')">
-            <div><div style="font-weight:700;font-size:11.5px;color:var(--navy);">Fauziah Mohd Azali</div><div style="font-size:10.5px;color:var(--text-muted);">fauziah.azali@phb.com.my</div></div>
-            <span style="font-size:10px;padding:2px 6px;background:var(--surface-subtle);font-weight:700;">HOC</span>
-          </button>
-          <button type="button" class="demo-account-card hq-card" onclick="loginAs('hq-admin')">
-            <div><div style="font-weight:700;font-size:11.5px;color:var(--navy);">Siti Suhaily Md Idris</div><div style="font-size:10.5px;color:var(--text-muted);">siti.idris@phb.com.my</div></div>
-            <span style="font-size:10px;padding:2px 6px;background:var(--surface-subtle);font-weight:700;">HOD</span>
-          </button>
-          <button type="button" class="demo-account-card hq-card" onclick="loginAs('hq-reviewer')">
-            <div><div style="font-weight:700;font-size:11.5px;color:var(--navy);">Rose Azreen Rosli</div><div style="font-size:10.5px;color:var(--text-muted);">rose.rosli@phb.com.my</div></div>
-            <span style="font-size:10px;padding:2px 6px;background:var(--surface-subtle);font-weight:700;">HQ</span>
-          </button>
-          <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin:8px 0 3px;">🏢 Site Managers</div>
-          <button type="button" class="demo-account-card mgr-card" onclick="loginAs('mgr-mayang')">
-            <div><div style="font-weight:700;font-size:11.5px;">Ariffin Hanif Tokiran <span style="font-size:9.5px;background:#e2e8f0;padding:1px 4px;margin-left:4px;">Mayang Mall</span></div><div style="font-size:10px;color:var(--text-muted);">ariffin.tokiran@phb.com.my</div></div>
-            <span style="font-size:10px;color:var(--text-muted);">Site Manager</span>
-          </button>
-          <button type="button" class="demo-account-card mgr-card" onclick="loginAs('mgr-nusentral')">
-            <div><div style="font-weight:700;font-size:11.5px;">Izwan Abdullah <span style="font-size:9.5px;background:#e2e8f0;padding:1px 4px;margin-left:4px;">Nu Sentral</span></div><div style="font-size:10px;color:var(--text-muted);">izwan.abdullah@phb.com.my</div></div>
-            <span style="font-size:10px;color:var(--text-muted);">Site Manager</span>
-          </button>
-          <button type="button" class="demo-account-card mgr-card" onclick="loginAs('mgr-nuempire')">
-            <div><div style="font-weight:700;font-size:11.5px;">Saari Baharom <span style="font-size:9.5px;background:#e2e8f0;padding:1px 4px;margin-left:4px;">NU Empire</span></div><div style="font-size:10px;color:var(--text-muted);">saari.baharom@phb.com.my</div></div>
-            <span style="font-size:10px;color:var(--text-muted);">Site Manager</span>
-          </button>
-          <button type="button" class="demo-account-card mgr-card" onclick="loginAs('mgr-theshore')">
-            <div><div style="font-weight:700;font-size:11.5px;">Anita Harun <span style="font-size:9.5px;background:#e2e8f0;padding:1px 4px;margin-left:4px;">The Shore</span></div><div style="font-size:10px;color:var(--text-muted);">anita.harun@phb.com.my</div></div>
-            <span style="font-size:10px;color:var(--text-muted);">Site Manager</span>
-          </button>
-          <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin:8px 0 3px;">📝 Site Users</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-            <button type="button" class="demo-account-card usr-card" onclick="loginAs('usr-nusentral')"><div><strong style="font-size:11px;">Nur Izzati</strong><div style="font-size:10.5px;color:var(--text-muted);">Nu Sentral</div></div></button>
-            <button type="button" class="demo-account-card usr-card" onclick="loginAs('usr-mayang')"><div><strong style="font-size:11px;">Aina Rahman</strong><div style="font-size:10.5px;color:var(--text-muted);">Mayang Mall</div></div></button>
-            <button type="button" class="demo-account-card usr-card" onclick="loginAs('usr-nuempire')"><div><strong style="font-size:11px;">Siti Farhana</strong><div style="font-size:10.5px;color:var(--text-muted);">NU Empire</div></div></button>
-            <button type="button" class="demo-account-card usr-card" onclick="loginAs('usr-theshore')"><div><strong style="font-size:11px;">Amir Hakim</strong><div style="font-size:10.5px;color:var(--text-muted);">The Shore</div></div></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
+      </div>`;
+  }
+  function populateLoginNames(site) {
+    const select = $("login-account-select");
+    if (!select) return;
+    const selectedSite = String(site || "").trim();
+    const users = ACCOUNTS.filter(a => String(a.site || "").trim() === selectedSite);
+    select.innerHTML = users.length
+      ? users.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")
+      : `<option value="">No users available for this site</option>`;
+    select.disabled = users.length === 0;
+  }
 function renderTopNav() {
   if (!currentUser) return "";
   const myQueueCount = getUserActionQueue().length;
@@ -581,6 +686,7 @@ function renderTopNav() {
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-secondary" onclick="loadRequests(true)" style="height:28px;padding:0 8px;font-size:11px;">↻ Refresh</button>
             <button class="btn btn-secondary" onclick="logout()" style="height:28px;padding:0 8px;font-size:11px;">⇄ Switch Role</button>
             <button class="btn btn-secondary" onclick="logout()" style="height:28px;padding:0 8px;font-size:11px;color:#dc2626;">Log Out</button>
           </div>
@@ -598,7 +704,7 @@ function viewDash() {
   const visible = getVisibleRequisitions();
   const p = visible.filter(r => r.status === "Pending");
   const ok = visible.filter(r => r.status === "Approved");
-  const ret = visible.filter(r => r.status === "Returned");
+  const ret = [];
   const rej = visible.filter(r => r.status === "Rejected");
   const ov = p.filter(r => age(r) > SLA);
   const sum = l => l.reduce((s, r) => s + r.amount, 0);
@@ -611,7 +717,7 @@ function viewDash() {
   let categoryReqs = visible;
   if (isHQ && S.categorySiteFilter && S.categorySiteFilter !== "All") categoryReqs = visible.filter(r => r.site === S.categorySiteFilter);
   const categoryTotalVal = sum(categoryReqs);
-  const displayStages = ["Site User", "Site Manager", "HQ", "HOD", "HOC"];
+  const displayStages = ["Site User", "Site Manager", "Center Manager", "HQ Reviewer", "HOD", "HOC", "CFO", "GMD"];
 
   return `
     ${head(
@@ -636,7 +742,7 @@ function viewDash() {
         <div class="sub-val">${ov.length ? `${ov.length} requisition${ov.length === 1 ? '' : 's'} overdue for approval` : 'All queues within target SLA'}</div>
       </div>
       <div class="card metric-card accent-green">
-        <div class="caption"><span>Total Approved</span><span style="font-size:9.5px;padding:1px 5px;background:#ecfdf5;color:#047857;font-weight:700;">HOD / HOC</span></div>
+        <div class="caption"><span>Total Approved</span><span style="font-size:9.5px;padding:1px 5px;background:#ecfdf5;color:#047857;font-weight:700;">THRESHOLD ROUTE</span></div>
         <div class="val" style="font-size:18px;margin-top:3px;color:var(--green-dark);">${rm(totalApprovedVal)}</div>
         <div class="sub-val">${ok.length} finalized · ${rej.length} rejected</div>
       </div>
@@ -727,25 +833,25 @@ function viewDash() {
       <div class="analytics-full-right">
         <section class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
-            <div><h3>Workflow Stage Distribution</h3><p class="card-desc">Site User submits → Site Manager → HQ → HOD → (&gt;RM50k) HOC.</p></div>
+            <div><h3>Workflow Stage Distribution</h3><p class="card-desc">Approval route: Site User → Site Manager → Center Manager → HQ Reviewer → HOD → HOC, then CFO or GMD based on threshold.</p></div>
             <span style="font-size:10px;color:var(--text-muted);font-weight:600;">Active: <strong>${p.length + ret.length}</strong></span>
           </div>
           <div class="card-inner-scroll" style="margin-top:4px;">
             <div class="pipe-list">
               ${displayStages.map(s => {
-                const stageItems = (s === "Site User") ? ret : p.filter(r => r.stage === s);
+                const stageItems = (s === "Site User") ? [] : p.filter(r => r.stage === s);
                 const count = stageItems.length;
                 const stageOverdue = stageItems.filter(r => age(r) > SLA).length;
-                const isMyActionableStage = (currentUser.roleType === "user" && s === "Site User") || (currentUser.roleType === "manager" && s === "Site Manager") || (currentUser.roleType === "hq" && s === currentUser.authorityStage);
+                const isMyActionableStage = (currentUser.roleType === "user" && s === "Site User") || (currentUser.roleType === "manager" && s === currentUser.authorityStage) || (currentUser.roleType === "hq" && s === currentUser.authorityStage);
                 return `
                   <div class="pipe-row ${count > 0 ? 'has-items' : ''}">
                     <div>
                       <div class="stage-name" style="color:var(--text-main);display:flex;align-items:center;gap:6px;">
-                        <span>${WHO[s] || s} ${s === 'Site User' ? '<span style="font-size:10.5px;color:var(--text-muted);">(Returned)</span>' : ''}</span>
+                        <span>${WHO[s] || s}</span>
                         ${isMyActionableStage && count > 0 ? `<span style="font-size:9px;padding:1px 4px;background:#fef3c7;color:#b45309;font-weight:700;">ACTION REQUIRED</span>` : ""}
                       </div>
                       <div style="font-size:10px;color:${stageOverdue > 0 ? '#dc2626;font-weight:700' : 'var(--text-muted)'};margin-top:2px;">
-                        ${stageOverdue > 0 ? `⚠️ ${stageOverdue} overdue (>3d)` : `${count} requisition(s) in ${s === 'Site User' ? 'draft' : 'active'} stage`}
+                        ${stageOverdue > 0 ? `⚠️ ${stageOverdue} overdue (>3d)` : `${count} requisition(s) in active stage`}
                       </div>
                     </div>
                     <span class="count-pill">${count} in stage</span>
@@ -782,8 +888,8 @@ function viewList() {
     return matchSite && matchStatus && matchStage && matchType && matchQ;
   });
 
-  const displayStages = ["Site User", "Site Manager", "HQ", "HOD", "HOC"];
-  const allowedStatuses = ["All", "Pending", "Approved", "Returned", "Rejected"];
+  const displayStages = ["Site User", "Site Manager", "Center Manager", "HQ Reviewer", "HOD", "HOC", "CFO", "GMD"];
+  const allowedStatuses = ["All", "Pending", "Approved", "Rejected"];
 
   return `
     <div style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
@@ -856,7 +962,7 @@ function viewList() {
             <tbody>
               ${rows.length ? rows.map(r => {
                 const canActOnRow = canUserTakeDecision(r) || (isSiteUser && r.status === "Returned");
-                const isReturned = r.status === "Returned";
+                const isReturned = false;
                 const isRejected = r.status === "Rejected";
                 let pendingParty = "—";
                 if (isReturned) pendingParty = "Site User";
@@ -893,6 +999,58 @@ function viewList() {
   `;
 }
 
+function quotationInputRow(index, quotation = {}) {
+  const selected = quotation.selected ? "checked" : "";
+  return `
+    <tr>
+      <td class="q-center"><input type="radio" name="selectedQuotation" value="${index}" ${selected} aria-label="Choose quotation ${index + 1}"></td>
+      <td class="q-center q-no">${index + 1}</td>
+      <td><input type="text" name="quotationSupplier[]" value="${esc(quotation.supplier || "")}" placeholder="Supplier name"></td>
+      <td><input type="number" name="quotationAmount[]" value="${quotation.amount || ""}" min="0.01" step="0.01" placeholder="0.00"></td>
+      <td><input type="text" name="quotationRemarks[]" value="${esc(quotation.remarks || "")}" placeholder="Quotation remarks"></td>
+      <td class="q-center"><button type="button" class="q-remove" onclick="removeQuotationRow(this)" title="Remove row" aria-label="Remove quotation">×</button></td>
+    </tr>`;
+}
+function addQuotationRow() {
+  const body = $("quotation-rows");
+  if (!body) return;
+  const index = body.rows.length;
+  body.insertAdjacentHTML("beforeend", quotationInputRow(index));
+  refreshQuotationRows();
+}
+function removeQuotationRow(button) {
+  const body = $("quotation-rows");
+  if (!body) return;
+  if (body.rows.length <= 1) { toast("At least one quotation row is required"); return; }
+  button.closest("tr").remove();
+  refreshQuotationRows();
+}
+function refreshQuotationRows() {
+  const body = $("quotation-rows");
+  if (!body) return;
+  Array.from(body.rows).forEach((row, index) => {
+    row.querySelector(".q-no").textContent = index + 1;
+    const radio = row.querySelector('input[type="radio"]');
+    radio.value = index;
+    radio.setAttribute("aria-label", `Choose quotation ${index + 1}`);
+  });
+}
+function collectQuotations(form) {
+  const suppliers = Array.from(form.querySelectorAll('[name="quotationSupplier[]"]'));
+  const amounts = Array.from(form.querySelectorAll('[name="quotationAmount[]"]'));
+  const remarks = Array.from(form.querySelectorAll('[name="quotationRemarks[]"]'));
+  const chosen = form.querySelector('[name="selectedQuotation"]:checked');
+  return suppliers.map((input, index) => ({
+    supplier: input.value.trim(),
+    amount: Number(amounts[index].value || 0),
+    remarks: remarks[index].value.trim(),
+    selected: !!chosen && Number(chosen.value) === index
+  })).filter(q => q.supplier || q.amount > 0 || q.remarks || q.selected);
+}
+function quotationDisplayTable(quotations) {
+  if (!Array.isArray(quotations) || !quotations.length) return `<div class="kv-val desc">No quotation comparison recorded.</div>`;
+  return `<table class="quotation-display-table"><colgroup><col style="width:3%"><col style="width:37%"><col style="width:20%"><col style="width:40%"></colgroup><thead><tr><th style="width:3%;padding-left:1px;padding-right:1px;text-align:center;">No.</th><th style="width:37%;">Supplier</th><th style="width:20%;">Amount (RM)</th><th style="width:40%;">Remarks / Selection</th></tr></thead><tbody>${quotations.map((q,i)=>`<tr class="${q.selected ? 'chosen' : ''}"><td style="width:3%;padding-left:1px;padding-right:1px;text-align:center;">${i+1}</td><td style="width:37%;">${esc(q.supplier)}</td><td style="width:20%;">${rm(q.amount)}</td><td style="width:40%;">${esc(q.remarks || '—')}${q.selected ? '<br><strong>✓ Recommended supplier</strong>' : ''}</td></tr>`).join('')}</tbody></table>`;
+}
 function viewNew() {
   const isHQ = currentUser.roleType === "hq";
   return `
@@ -918,14 +1076,18 @@ function viewNew() {
             <div class="form-group full"><label>Subject / Short Title*</label><input name="subject" required maxlength="90" placeholder="e.g. Common Area Directional Signage Replacement"></div>
             <div class="form-group"><label>Expenditure Category*</label><select name="type" required><option value="">Select Category...</option>${EXP_CATEGORIES.map(d => `<option>${d}</option>`).join("")}</select></div>
             <div class="form-group"><label>Estimated Value (RM)*</label><input id="amt" name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
-            <div class="form-group full"><div class="route-preview-box" id="route">Enter an amount above to preview hierarchical route.</div></div>
+            <div class="form-group full"><label>Budget Allocation (RM)*</label><input id="budget-allocation" name="budgetAllocation" type="number" min="0" step="0.01" required placeholder="0.00"></div>
             <div class="form-group full"><label>Business Justification &amp; Purpose*</label><textarea name="purpose" rows="7" required placeholder="Describe the operational need, business objective, urgency..."></textarea></div>
           </div>
           <div class="form-section-title"><span>(3)</span> Procurement Method &amp; Documentation</div>
           <div class="form-grid">
-            <div class="form-group"><label>Procurement Method*</label><select name="procurement" required><option value="">Select Method...</option>${["Quotation", "Direct Purchase", "Tender", "Panel / Contract", "Other"].map(d => `<option>${d}</option>`).join("")}</select></div>
+            <div class="form-group"><label>Procurement Method*</label><select name="procurement" required><option value="">Select Method...</option>${PROCUREMENT_METHODS.map(d => `<option>${d}</option>`).join("")}</select></div>
             <div class="form-group"><label>Supporting Documents URL*</label><input name="file" type="url" required placeholder="https://sharepoint... or document link"></div>
-            <div class="form-group full"><label>Procurement Justification*</label><textarea name="pj" rows="7" required placeholder="Explain method chosen, vendor evaluation process..."></textarea></div>
+            <div class="quotation-section">
+              <div class="quotation-head"><div><strong>QUOTATIONS RECEIVED*</strong><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Enter supplier quotations and select one recommended supplier.</div></div><button type="button" class="btn btn-secondary" onclick="addQuotationRow()">+ Add Quotation</button></div>
+              <div style="overflow-x:auto;"><table class="quotation-table"><colgroup><col style="width:8%"><col style="width:6%"><col style="width:29%"><col style="width:19%"><col style="width:32%"><col style="width:6%"></colgroup><thead><tr><th>Choose</th><th>No.</th><th>Supplier</th><th>Amount (RM)</th><th>Remarks</th><th></th></tr></thead><tbody id="quotation-rows">${quotationInputRow(0, {selected:true})}${quotationInputRow(1)}${quotationInputRow(2)}</tbody></table></div>
+            </div>
+            <div class="form-group full"><label>Procurement Justification and Recommendation*</label><textarea name="pj" rows="7" required placeholder="Explain the procurement method, quotation evaluation and supplier recommendation..."></textarea></div>
           </div>
         </div>
         <div class="form-fixed-footer">
@@ -953,10 +1115,10 @@ function viewDet() {
     `;
   }
 
-  const isReturned = r.status === "Returned";
+  const isReturned = false;
   const isRejected = r.status === "Rejected";
   const canAct = canUserTakeDecision(r);
-  const canEditResubmit = canUserEditReturned(r);
+  const canEditResubmit = false;
   const activeEditing = S.isEditingReturned && canEditResubmit;
 
   return `
@@ -989,10 +1151,10 @@ function viewDet() {
                     <div class="form-group full"><label>Subject*</label><input name="subject" value="${esc(r.subject)}" required maxlength="90"></div>
                     <div class="form-group"><label>Category*</label><select name="type" required>${EXP_CATEGORIES.map(c => `<option value="${c}" ${r.type === c ? 'selected' : ''}>${c}</option>`).join("")}</select></div>
                     <div class="form-group"><label>Estimated Amount (RM)*</label><input id="edit-amt" name="amount" type="number" step="0.01" min="0.01" value="${r.amount}" required></div>
-                    <div class="form-group"><label>Procurement Method*</label><select name="procurement" required>${["Quotation", "Direct Purchase", "Tender", "Panel / Contract", "Other"].map(p => `<option value="${p}" ${(r.procurement || 'Quotation') === p ? 'selected' : ''}>${p}</option>`).join("")}</select></div>
+                    <div class="form-group"><label>Procurement Method*</label><select name="procurement" required>${PROCUREMENT_METHODS.map(p => `<option value="${p}" ${(r.procurement || 'Quotation') === p ? 'selected' : ''}>${p}</option>`).join("")}</select></div>
                     <div class="form-group full"><label>Supporting Document Link*</label><input name="file" type="url" value="${esc(r.file || '')}" required></div>
                     <div class="form-group full"><label>Business Justification*</label><textarea name="purpose" rows="7" required>${esc(r.purpose)}</textarea></div>
-                    <div class="form-group full"><label>Procurement Method Justification*</label><textarea name="pj" rows="7" required>${esc(r.pj || '')}</textarea></div>
+                    <div class="form-group full"><label>Procurement Justification and Recommendation*</label><textarea name="pj" rows="7" required>${esc(r.pj || '')}</textarea></div>
                   </div>
                   <div class="form-section-title" style="margin-top:8px;">Revision Remarks &amp; Resolution Notes</div>
                   <div class="form-group">
@@ -1007,6 +1169,7 @@ function viewDet() {
                   <div class="kv-item"><span class="kv-label">Submitted Date</span><span class="kv-val">${fd(r.date)}</span></div>
                   <div class="kv-item"><span class="kv-label">Expenditure Category</span><span class="kv-val" style="color:var(--navy);font-weight:700;">${esc(r.type)}</span></div>
                   <div class="kv-item"><span class="kv-label">Estimated Value</span><span class="kv-val" style="color:var(--green-dark);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;">${rm(r.amount)}</span></div>
+                  <div class="kv-item"><span class="kv-label">Budget Allocation</span><span class="kv-val" style="font-family:'Space Grotesk',sans-serif;font-weight:700;">${rm(r.budgetAllocation)}</span></div>
                   <div class="kv-item"><span class="kv-label">Pending Party</span><span class="kv-val" style="font-weight:700;color:${isReturned ? '#1d4ed8' : isRejected ? 'var(--status-rejected-txt)' : 'var(--text-main)'};">${isReturned ? 'Site User (Returned)' : isRejected ? 'Closed (Rejected)' : (WHO[r.stage] || r.stage)}</span></div>
                   <div class="kv-item"><span class="kv-label">Procurement Method</span><span class="kv-val">${esc(r.procurement || "Quotation")}</span></div>
                   <div class="kv-item"><span class="kv-label">Supporting Evidence</span><span class="kv-val">${r.file ? `<a href="${esc(r.file)}" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700;text-decoration:underline;">View Document ↗</a>` : "None attached"}</span></div>
@@ -1015,7 +1178,8 @@ function viewDet() {
                     <span class="kv-label">Business Justification &amp; Purpose</span>
                     <div class="kv-val desc">${esc(r.purpose)}</div>
                   </div>
-                  ${r.pj ? `<div class="kv-item full"><span class="kv-label">Procurement Method Justification</span><div class="kv-val desc">${esc(r.pj)}</div></div>` : ""}
+                  <div class="kv-item full"><span class="kv-label">Quotations Received</span>${quotationDisplayTable(r.quotations)}</div>
+                  ${r.pj ? `<div class="kv-item full"><span class="kv-label">Procurement Justification and Recommendation</span><div class="kv-val desc">${esc(r.pj)}</div></div>` : ""}
                 </div>
               `}
             </div>
@@ -1025,16 +1189,27 @@ function viewDet() {
           <div class="panel-card">
             <div class="panel-header">
               <h3>APPROVAL TRAIL &amp; REMARKS</h3>
-              <span style="font-size:10px;color:var(--text-muted);font-weight:600;">${r.amount > LIMIT ? "&gt; RM50k: HOC Required" : "&le; RM50k: Final at HOD"}</span>
+<span style="font-size:10px;color:var(--text-muted);font-weight:600;">Final Approval: Based on Approval Threshold</span>
             </div>
             <div class="panel-scroll">
               <div class="v-timeline">
                 ${(() => {
-                  const wfRoute = ["Site User", ...flow(r.amount)];
+                  const wfRoute = ["Site User", ...flow(r)];
                   let html = '';
-                  const rejectComment = isRejected && r.comments ? r.comments.slice().reverse().find(c => c.kind === "no") : null;
+                  const rejectComment = isRejected && r.comments ? r.comments.slice().reverse().find(c => c.kind === "no" || String(c.kind).toLowerCase() === "rejected") : null;
                   const rejectStage = rejectComment ? rejectComment.stage : null;
-                  const processedStages = new Set(["Site User"]);
+                  const currentStageIndex = wfRoute.indexOf(r.stage);
+                  const processedStages = new Set(
+                    wfRoute.filter((stageName, stageIndex) =>
+                      stageName === "Site User" ||
+                      r.status === "Approved" ||
+                      (
+                        r.status === "Pending" &&
+                        currentStageIndex > -1 &&
+                        stageIndex < currentStageIndex
+                      )
+                    )
+                  );
                   const stageLastComment = {
                     "Site User": { by: r.requester, date: r.date, time: r.submittedTime || "09:00:00 AM", text: "Requisition submitted for approval.", kind: "ok" }
                   };
@@ -1059,11 +1234,11 @@ function viewDet() {
                               <span class="badge-status j">REJECTED</span>
                             </div>
                             <div class="v-timeline-sub" style="color:var(--text-secondary);font-size:11px;">
-                              <span>${esc(rejectComment.by)} on ${fd(rejectComment.date)} at ${esc(rejectComment.time || "10:30:00 AM")}</span>
+                              <span>${esc(rejectComment.by || "Approver")} ${rejectComment.date ? `on ${fd(rejectComment.date)}` : ""}${rejectComment.time ? ` at ${esc(rejectComment.time)}` : ""}</span>
                             </div>
                             <div class="v-timeline-comment-box" style="background:var(--status-rejected-bg);border-color:var(--status-rejected-bdr) !important;">
                               <span style="font-weight:700;color:var(--status-rejected-txt);display:block;margin-bottom:2px;font-size:10px;text-transform:uppercase;">REJECTION REASON:</span>
-                              ${esc(rejectComment.text)}
+                              ${esc(rejectComment.text || "No rejection reason was returned by Flow 2.")}
                             </div>
                           </div>
                         </div>
@@ -1076,10 +1251,10 @@ function viewDet() {
                           <div class="v-timeline-content">
                             <div class="v-timeline-title">
                               <span style="font-size:12.5px;color:var(--text-main);font-weight:700;">${esc(WHO[stName] || stName)}</span>
-                              <span class="badge-status" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;font-weight:700;">${r.status === "Approved" && idx === wfRoute.length - 1 && (stName === "HOD" || stName === "HOC") ? "APPROVED" : "COMPLETED"}</span>
+                              <span class="badge-status" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;font-weight:700;">${r.status === "Approved" && stName === String(r.finalApprovalStage || "HOC").trim().toUpperCase() ? "APPROVED" : "COMPLETED"}</span>
                             </div>
                             <div class="v-timeline-sub" style="color:var(--text-secondary);font-size:11px;">
-                              <span>${esc(comm ? comm.by : stName)} completed on ${comm ? fd(comm.date) : fd(r.date)} at ${esc((comm && comm.time) || r.submittedTime || "10:30:00 AM")}</span>
+                              <span>${esc((comm && comm.by) || stName)}${comm && comm.date ? ` completed on ${fd(comm.date)}` : " completed"}${comm && comm.time ? ` at ${esc(comm.time)}` : ""}</span>
                             </div>
                             ${comm && comm.text ? `<div class="v-timeline-comment-box"><span style="font-weight:700;color:var(--navy);display:block;font-size:10px;text-transform:uppercase;">REMARKS:</span>${esc(comm.text)}</div>` : ''}
                           </div>
@@ -1126,8 +1301,8 @@ function viewDet() {
                         <div class="v-timeline-item upcoming">
                           <div class="v-timeline-rail"><div class="v-timeline-node">${idx + 1}</div><div class="v-timeline-line"></div></div>
                           <div class="v-timeline-content">
-                            <div class="v-timeline-title"><span style="font-size:12px;color:var(--text-muted);font-weight:600;">${esc(WHO[stName] || stName)}</span><span class="badge-status" style="background:#f1f5f9;color:var(--text-muted);border-color:#e2e8f0;">UPCOMING</span></div>
-                            <div class="v-timeline-sub" style="color:var(--text-muted);font-size:10.5px;"><span>Next in hierarchy</span></div>
+                            <div class="v-timeline-title"><span style="font-size:12px;color:var(--text-muted);font-weight:600;">${esc(WHO[stName] || stName)}</span><span class="badge-status" style="background:#f1f5f9;color:var(--text-muted);border-color:#e2e8f0;">${isRejected ? "NOT PROCEEDED" : "UPCOMING"}</span></div>
+                            <div class="v-timeline-sub" style="color:var(--text-muted);font-size:10.5px;"><span>${isRejected ? "Workflow closed after rejection" : "Next in hierarchy"}</span></div>
                           </div>
                         </div>
                       `;
@@ -1151,11 +1326,10 @@ function viewDet() {
               <span style="display:inline-block;width:6px;height:6px;background:var(--green);"></span>
               <span>Your Decision (${WHO[r.stage] || r.stage}):</span>
             </div>
-            <input id="ct" placeholder="Enter remarks (Mandatory for return or rejection)..." />
+            <input id="ct" placeholder="Enter remarks (Mandatory for rejection)..." />
           </div>
           <div class="action-buttons">
             <button class="btn btn-primary" data-do="ok">✓ Approve</button>
-            <button class="btn btn-secondary" data-do="rt" style="color:#1d4ed8;font-weight:700;" title="Return to Site User for revision">↩ Return</button>
             <button class="btn btn-danger-outline" data-do="no" title="Reject requisition and close record">✕ Reject</button>
           </div>
         ` : isReturned ? `
@@ -1201,17 +1375,10 @@ function submitRevision(id) {
   handleResubmitReturned(id, formData);
 }
 
-function resetTestData() {
-  const confirmed = window.confirm("Reset all locally saved test data and restore the original sample records?");
-  if (!confirmed) return;
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(AUTH_KEY);
-    sessionStorage.clear();
-  } catch (e) {}
-  window.location.reload();
+async function refreshPortalData() {
+  await loadPortalUsers(true);
+  if (currentUser) await loadRequests(true);
 }
-
 function printDashboardPDF() {
   const dashboard = document.querySelector("main.page");
   if (!dashboard) { toast("Unable to locate the current dashboard view."); return; }
@@ -1263,39 +1430,53 @@ function printRecordPDF() {
   const r = reqs.find(x => x.id === S.sel);
   if (!r) { toast("Unable to locate the selected requisition."); return; }
 
-  const route = ["Site User", ...flow(r.amount)];
+  const route = ["Site User", ...flow(r)];
   const stageData = {
     "Site User": { by: r.requester, date: r.date, time: r.submittedTime || "09:00:00 AM", text: "Requisition submitted for approval.", kind: "ok" }
   };
   (r.comments || []).forEach(c => { stageData[c.stage] = c; });
+  const currentStageIndex = route.indexOf(r.stage);
   const auditRows = route.map((stage, index) => {
     const c = stageData[stage];
-    const isFinal = index === route.length - 1 && (stage === "HOD" || stage === "HOC");
+    const isFinal = stage === String(r.finalApprovalStage || "HOC").trim().toUpperCase();
+    const historyKind = String(c?.kind || "").trim().toLowerCase();
+    const isRejectedStage = historyKind === "no" || historyKind === "rejected";
+    const isReturnedStage = historyKind === "rt" || historyKind === "returned";
+    const isApprovedHistory = ["ok", "approved", "completed", "submitted"].includes(historyKind);
+    const isBeforeCurrentStage = r.status === "Pending" && currentStageIndex > -1 && index < currentStageIndex;
     let status = "UPCOMING";
-    if (c && c.kind === "no") status = "REJECTED";
-    else if (c && c.kind === "rt") status = "RETURNED";
-    else if (c && c.kind === "ok") status = (r.status === "Approved" && isFinal) ? "APPROVED" : "COMPLETED";
-    else if (r.status === "Pending" && r.stage === stage) status = "PENDING";
-    const actor = c ? c.by : (status === "PENDING" ? `Pending Party: ${stage}` : "-");
-    const when = c ? `${fd(c.date)} at ${c.time || "10:30:00 AM"}` : "-";
-    const remark = c ? c.text : (status === "PENDING" ? "Awaiting action." : "Next in hierarchy.");
-    return `<tr><td><strong>${esc(stage)}</strong></td><td>${esc(actor)}</td><td>${esc(when)}</td><td><span class="st ${status.toLowerCase()}">${status}</span></td><td>${esc(remark)}</td></tr>`;
+    if (isRejectedStage) status = "REJECTED";
+    else if (isReturnedStage) status = "RETURNED";
+    else if (isApprovedHistory || isBeforeCurrentStage || r.status === "Approved") {
+      status = r.status === "Approved" && isFinal ? "APPROVED" : "COMPLETED";
+    } else if (r.status === "Pending" && r.stage === stage) status = "PENDING";
+    const actor = c ? c.by : (status === "PENDING" ? `Pending Party: ${WHO[stage] || stage}` : "-");
+    const when = c ? `${fd(c.date)} at ${c.time || "—"}` : "-";
+    let remark = "Not reached.";
+    if (c?.text) remark = c.text;
+    else if (status === "PENDING") remark = "Awaiting action.";
+    else if (status === "COMPLETED") remark = "Stage completed.";
+    else if (status === "APPROVED") remark = "Final approval completed.";
+    else if (status === "REJECTED") remark = "Request rejected.";
+    else if (status === "RETURNED") remark = "Returned for revision.";
+    return `<tr><td><strong>${esc(WHO[stage] || stage)}</strong></td><td>${esc(actor)}</td><td>${esc(when)}</td><td><span class="st ${status.toLowerCase()}">${status}</span></td><td>${esc(remark)}</td></tr>`;
   }).join("");
 
-  const overall = r.status === "Approved" ? "Approved" : r.status === "Rejected" ? "Rejected" : r.status === "Returned" ? "Returned for Revision" : `Pending ${WHO[r.stage] || r.stage}`;
+  const overall = r.status === "Approved" ? "Approved" : r.status === "Rejected" ? "Rejected" : `Pending ${WHO[r.stage] || r.stage}`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.id)} - Requisition Record</title><style>
     @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#0f2747;margin:0;font-size:9px} .page{width:100%;}
     h1{font-size:17px;margin:0 0 2px}.sub{color:#64748b;margin-bottom:8px}.top{display:flex;justify-content:space-between;border-bottom:2px solid #0f2747;padding-bottom:6px;margin-bottom:7px}.brand{text-align:right;font-size:8px;color:#64748b;display:flex;align-items:center;gap:8px}.pdf-logo{height:34px;width:auto;max-width:120px;object-fit:contain}.status{font-weight:700;color:#047857}
-    .section{border:1px solid #cbd5e1;margin-bottom:7px;break-inside:avoid}.section h2{font-size:10px;margin:0;padding:5px 7px;background:#f1f5f9;border-bottom:1px solid #cbd5e1;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.field{padding:5px 7px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;min-height:35px}.field:nth-child(4n){border-right:0}.label{display:block;color:#64748b;font-size:7px;font-weight:700;text-transform:uppercase;margin-bottom:2px}.value{font-size:9px;font-weight:600}.wide{grid-column:span 2}.just{padding:6px 7px;line-height:1.3;min-height:108px}.just+.just{border-top:1px solid #e2e8f0}
-    table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #dbe3ec;padding:4px 5px;vertical-align:top;line-height:1.2}th{background:#f1f5f9;text-align:left;font-size:7px;text-transform:uppercase}th:nth-child(1){width:10%}th:nth-child(2){width:20%}th:nth-child(3){width:17%}th:nth-child(4){width:11%}th:nth-child(5){width:42%}.st{font-weight:700;font-size:7px}.approved,.completed{color:#047857}.pending{color:#b45309}.rejected{color:#b91c1c}.returned{color:#1d4ed8}.upcoming{color:#64748b}.foot{display:flex;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1px solid #cbd5e1;color:#64748b}.foot strong{color:#0f2747}
+    .section{border:1px solid #cbd5e1;margin-bottom:7px;break-inside:avoid}.section h2{font-size:10px;margin:0;padding:5px 7px;background:#f1f5f9;border-bottom:1px solid #cbd5e1;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.field{padding:5px 7px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;min-height:35px}.field:nth-child(5),.field:nth-child(9){border-right:0}.label{display:block;color:#64748b;font-size:7px;font-weight:700;text-transform:uppercase;margin-bottom:2px}.value{font-size:9px;font-weight:600}.requester-line{grid-column:1 / -1;border-right:0;min-height:30px}.wide{grid-column:span 2}.just{padding:6px 7px;line-height:1.3;min-height:126px}.proc-just{min-height:126px}
+    table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #dbe3ec;padding:4px 5px;vertical-align:top;line-height:1.2}th{background:#f1f5f9;text-align:left;font-size:7px;text-transform:uppercase}th:nth-child(1){width:10%}th:nth-child(2){width:20%}th:nth-child(3){width:25%}th:nth-child(4){width:11%}th:nth-child(5){width:34%}.approval-trail tbody tr{height:auto!important}.approval-trail tbody td{height:auto!important;min-height:0!important;line-height:1.2;vertical-align:top;padding-top:4px;padding-bottom:4px}.quotation-display-table{table-layout:fixed!important}.quotation-display-table col:nth-child(1){width:3%!important}.quotation-display-table col:nth-child(2){width:37%!important}.quotation-display-table col:nth-child(3){width:20%!important}.quotation-display-table col:nth-child(4){width:40%!important}.quotation-display-table th:nth-child(1),.quotation-display-table td:nth-child(1){width:3%!important;max-width:3%!important;padding-left:1px!important;padding-right:1px!important;text-align:center;white-space:nowrap}.quotation-display-table th:nth-child(2),.quotation-display-table td:nth-child(2){width:37%!important}.quotation-display-table th:nth-child(3),.quotation-display-table td:nth-child(3){width:20%!important}.quotation-display-table th:nth-child(4),.quotation-display-table td:nth-child(4){width:40%!important}.st{font-weight:700;font-size:7px}.approved,.completed{color:#047857}.pending{color:#b45309}.rejected{color:#b91c1c}.returned{color:#1d4ed8}.upcoming{color:#64748b}.foot{display:flex;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1px solid #cbd5e1;color:#64748b}.foot strong{color:#0f2747}
     @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{page-break-after:avoid}}
   </style></head><body><div class="page">
     <div class="top"><div><h1>${esc(r.id)} · ${esc(r.subject)}</h1><div class="sub">${esc(r.site)} · ${esc(r.department)} · Submitted on ${fd(r.date)} at ${esc(r.submittedTime || "09:00:00 AM")}</div></div><div class="brand"><div><strong>PHB PROPERTY VENTURES BERHAD</strong><br>Purchase Requisition Approval Portal<br><span class="status">${esc(overall)}</span></div><img class="pdf-logo" src="${OFFICIAL_LOGO_URL}" alt="PHBPV logo"></div></div>
     <div class="section"><h2>Requisition Details</h2><div class="grid">
-      <div class="field"><span class="label">Requester</span><span class="value">${esc(r.requester)}</span></div><div class="field"><span class="label">Official Email</span><span class="value">${esc(r.email || "-")}</span></div><div class="field"><span class="label">Submitted Date & Time</span><span class="value">${fd(r.date)} · ${esc(r.submittedTime || "09:00:00 AM")}</span></div><div class="field"><span class="label">Status / Pending Party</span><span class="value">${esc(r.status)} · ${esc(r.status === "Pending" ? (WHO[r.stage] || r.stage) : "-")}</span></div>
-      <div class="field"><span class="label">Expenditure Category</span><span class="value">${esc(r.type)}</span></div><div class="field"><span class="label">Estimated Value</span><span class="value">${rm(r.amount)}</span></div><div class="field"><span class="label">Procurement Method</span><span class="value">${esc(r.procurement)}</span></div><div class="field"><span class="label">Property Asset</span><span class="value">${esc(r.site)} (${esc(r.department)})</span></div>
-    </div><div class="just"><span class="label">Business Justification & Purpose</span>${esc(r.purpose || "-")}</div><div class="just"><span class="label">Procurement Method Justification</span>${esc(r.pj || "-")}</div></div>
-    <div class="section"><h2>Approval Trail & Remarks</h2><table><thead><tr><th>Stage</th><th>Action By</th><th>Date & Time</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${auditRows}</tbody></table></div>
+      <div class="field requester-line"><span class="label">Requester</span><span class="value">${esc(r.requester)}</span></div><div class="field"><span class="label">Official Email</span><span class="value">${esc(r.email || "-")}</span></div><div class="field"><span class="label">Submitted Date & Time</span><span class="value">${fd(r.date)} · ${esc(r.submittedTime || "09:00:00 AM")}</span></div><div class="field"><span class="label">Status / Pending Party</span><span class="value">${esc(r.status)} · ${esc(r.status === "Pending" ? (WHO[r.stage] || r.stage) : "-")}</span></div>
+      <div class="field"><span class="label">Expenditure Category</span><span class="value">${esc(r.type)}</span></div><div class="field"><span class="label">Estimated Value</span><span class="value">${rm(r.amount)}</span></div><div class="field"><span class="label">Budget Allocation</span><span class="value">${rm(r.budgetAllocation)}</span></div><div class="field"><span class="label">Procurement Method</span><span class="value">${esc(r.procurement)}</span></div><div class="field"><span class="label">Property Asset</span><span class="value">${esc(r.site)} (${esc(r.department)})</span></div>
+    </div><div class="just"><span class="label">Business Justification & Purpose</span>${esc(r.purpose || "-")}</div></div>
+    <div class="section"><h2>Quotations Received</h2>${quotationDisplayTable(r.quotations)}<div class="just proc-just"><span class="label">Procurement Justification and Recommendation</span>${esc(r.pj || "-")}</div></div>
+    <div class="section approval-trail"><h2>Approval Trail & Remarks</h2><table><thead><tr><th>Stage</th><th>Action By</th><th>Date & Time</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${auditRows}</tbody></table></div>
     <div class="foot"><span>Overall Workflow Status: <strong>${esc(overall)}</strong></span><span>Generated on ${new Date().toLocaleString("en-MY")}</span></div>
   </div></body></html>`;
   const oldFrame = document.getElementById("print-record-frame");
@@ -1335,14 +1516,9 @@ function printRecordPDF() {
 }
 
 function handleCustomLogin() {
-  const emailInput = $("login-email");
-  const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
-  const found = ACCOUNTS.find(a => a.email.toLowerCase() === email);
-  if (found) loginAs(found.id);
-  else {
-    const sel = $("login-account-select");
-    loginAs(sel && sel.value ? sel.value : "hq-admin");
-  }
+  const sel = $("login-account-select");
+  if (sel && sel.value) loginAs(sel.value);
+  else toast("Please select a site and name");
 }
 
 function syncSelectedEmail(accountId) {
@@ -1377,7 +1553,10 @@ function bindEvents() {
     x.onkeydown = e => { if (e.key === "Enter") go("det", x.dataset.open); };
   });
   document.querySelectorAll("[data-do]").forEach(x => {
-    x.onclick = () => act(S.sel, x.dataset.do, $("ct") ? $("ct").value : "");
+    x.onclick = async () => {
+      if (x.disabled) return;
+      await act(S.sel, x.dataset.do, $("ct") ? $("ct").value : "");
+    };
   });
 
   const q = $("q");
@@ -1408,58 +1587,137 @@ function bindEvents() {
     catSiteFilter.onchange = e => { S.categorySiteFilter = e.target.value; render(); };
   }
 
-  const a = $("amt");
-  if (a) {
-    a.oninput = () => {
-      const v = +a.value;
-      $("route").textContent = v > 0 ? `Hierarchy Route: ${flow(v).map(s => WHO[s] || s).join(" → ")}${v > LIMIT ? " (Exceeds RM50,000: HOC clearance required)" : " (Within RM50,000: Final at HOD)"}` : "Enter an amount above to preview hierarchical route.";
-    };
-  }
-
   const nf = $("nf");
   if (nf) {
-    nf.onsubmit = e => {
+    nf.onsubmit = async e => {
       e.preventDefault();
+      if (!nf.reportValidity()) return;
+
+      const submitButton = nf.querySelector('button[type="submit"]');
+      const originalLabel = submitButton ? submitButton.textContent : "Submit Requisition";
       const m = new FormData(nf);
-      const amt = +m.get("amount");
+      const amt = Number(m.get("amount"));
+      const budgetAllocation = Number(m.get("budgetAllocation"));
       if (!(amt > 0)) { toast("Enter a valid estimated value"); return; }
-      const maxId = reqs.reduce((max, r) => {
-        const num = parseInt(r.id.replace(/\D/g, ""), 10);
-        return isNaN(num) ? max : Math.max(max, num);
-      }, 148);
-      const nextId = "AR-2026-" + String(maxId + 1).padStart(4, "0");
-      const assignedSite = currentUser.roleType === "hq" ? m.get("site") : currentUser.site;
-      const newReq = {
-        id: nextId,
-        site: assignedSite,
-        requester: m.get("requester"),
-        email: m.get("email"),
-        department: m.get("department"),
-        subject: m.get("subject"),
-        date: iso(),
-        submittedTime: nowTime(),
-        type: m.get("type"),
-        procurement: m.get("procurement"),
-        pj: m.get("pj"),
-        purpose: m.get("purpose"),
-        amount: amt,
-        status: "Pending",
-        stage: FLOW_BASE[0],
-        file: m.get("file"),
-        comments: []
-      };
-      if (m.get("comment")) {
-        newReq.comments.push({ stage: "Site User", by: newReq.requester, date: iso(), time: nowTime(), text: m.get("comment"), kind: "ok" });
+      if (!(budgetAllocation >= 0)) { toast("Enter a valid budget allocation"); return; }
+
+      const quotations = collectQuotations(nf);
+      if (!quotations.length) {
+        toast("Enter at least one quotation");
+        return;
       }
-      reqs.unshift(newReq);
-      save();
-      toast(`Requisition ${nextId} submitted! Routed to Site Manager`);
-      go("det", nextId);
-    };
-  }
+      if (quotations.some(q => !q.supplier || !(q.amount > 0))) {
+        toast("Complete the supplier name and amount for each quotation entered");
+        return;
+      }
+      const selectedQuotation = quotations.find(q => q.selected);
+      if (!selectedQuotation) { toast("Select the chosen quotation / supplier"); return; }
+
+      const assignedSite = currentUser.roleType === "hq" ? m.get("site") : currentUser.site;
+      const supportingDocumentUrl = String(m.get("file") || "").trim();
+      const payload = {
+        action: "createRequest",
+        requesterEmail: String(m.get("email") || "").trim(),
+        requesterName: String(m.get("requester") || "").trim(),
+        site: assignedSite,
+        department: String(m.get("department") || "").trim(),
+        subject: String(m.get("subject") || "").trim(),
+        expenditureCategory: String(m.get("type") || "").trim(),
+        estimatedAmount: amt,
+        budgetAllocation: budgetAllocation,
+        procurementMethod: String(m.get("procurement") || "").trim(),
+        businessPurpose: String(m.get("purpose") || "").trim(),
+        procurementJustification: String(m.get("pj") || "").trim(),
+        supportingDocumentUrl: supportingDocumentUrl,
+        selectedSupplier: selectedQuotation.supplier,
+        selectedQuotationAmount: selectedQuotation.amount,
+        quotations: quotations.map((q, index) => ({
+          quotationNo: index + 1,
+          supplier: q.supplier,
+          supplierName: q.supplier,
+          amount: q.amount,
+          remarks: q.remarks || "",
+          quotationUrl: supportingDocumentUrl,
+          selected: q.selected
+        }))
+      };
+
+      try {
+        if (submitButton) {
+          submitButton.disabled = true;
+          submitButton.textContent = "Submitting...";
+        }
+        toast("Submitting requisition to SharePoint...");
+
+        const response = await fetch(FLOW_URLS.submitRequest, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const responseText = await response.text();
+        let result = {};
+        try { result = responseText ? JSON.parse(responseText) : {}; }
+        catch (_) { result = { message: responseText }; }
+
+        if (!response.ok || result.success === false) {
+          throw new Error(result.message || `Flow 3 returned HTTP ${response.status}`);
+        }
+
+        const created = result.request || {};
+        const requestId = created.requestId || result.requestId;
+        if (!requestId) throw new Error("Flow 3 succeeded but did not return a request ID");
+
+        const submitted = created.submittedDate ? new Date(created.submittedDate) : new Date();
+        const newReq = {
+          id: requestId,
+          itemId: created.itemId || "",
+          site: created.site || assignedSite,
+          requester: created.requesterName || payload.requesterName,
+          email: created.requesterEmail || payload.requesterEmail,
+          department: payload.department,
+          subject: created.subject || payload.subject,
+          date: submitted.toISOString().slice(0, 10),
+          submittedTime: submitted.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }),
+          type: payload.expenditureCategory,
+          procurement: payload.procurementMethod,
+          pj: payload.procurementJustification,
+          purpose: payload.businessPurpose,
+          amount: Number(created.estimatedAmount || payload.estimatedAmount),
+          budgetAllocation: payload.budgetAllocation,
+          quotations: quotations,
+          status: created.status || "Pending",
+          stage: created.currentStage || BASE_APPROVAL_FLOW[0],
+          finalApprovalStage: created.finalApprovalStage || "HOC",
+          currentApproverName: created.currentApproverName || "",
+          currentApproverEmail: created.currentApproverEmail || "",
+          file: supportingDocumentUrl,
+          comments: []
+        };
+
+        reqs = reqs.filter(r => r.id !== newReq.id);
+        reqs.unshift(newReq);
+        toast(`Requisition ${newReq.id} created successfully and routed to ${newReq.stage}`);
+        S.sel = newReq.id;
+        S.view = "det";
+        render();
+        await loadRequests(false);
+        if (reqs.some(r => r.id === newReq.id)) go("det", newReq.id);
+      } catch (error) {
+        console.error("Flow 3 submission failed", error);
+        toast(`Submission failed: ${error.message || "Unable to reach Flow 3"}`);
+      } finally {
+        if (submitButton && document.body.contains(submitButton)) {
+          submitButton.disabled = false;
+          submitButton.textContent = originalLabel;
+        }
+      }
+    };  }
 }
 
 render();
+loadPortalUsers();
+if (currentUser) loadRequests(false);
 </script>
 </body>
 </html>
