@@ -609,9 +609,16 @@ function logout() {
   S.view = "login";
   S.sel = null;
   S.isEditingReturned = false;
+  authAccount = null;
+  authMessage = "";
   const account = msalApp && msalApp.getActiveAccount();
-  if (account) msalApp.logoutRedirect({ account, postLogoutRedirectUri: SSO.redirectUri });
-  else render();
+  // Sign out of the portal only (keeps Outlook/Teams signed in) and go back to the login page.
+  // The next "Sign in with Microsoft" lets the user pick a different account.
+  if (account) {
+    msalApp.clearCache({ account })
+      .catch(e => console.warn("Clear sign-in cache failed", e))
+      .finally(() => { msalApp.setActiveAccount(null); render(); });
+  } else render();
 }
 
 const go = (v, id, scope) => {
