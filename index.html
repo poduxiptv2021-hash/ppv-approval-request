@@ -252,6 +252,75 @@
   .demo-account-card.usr-card { border-left: 3px solid var(--green); }
 
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); right: auto; max-width: min(560px, calc(100vw - 32px)); text-align: center; background: var(--navy); color: #fff; padding: 9px 16px; font-size: 12px; font-weight: 600; z-index: 1000; border-left: 4px solid var(--green); box-shadow: 0 8px 24px rgba(15,31,56,0.22); }
+
+  /* ===== Login page ===== */
+  body.view-login { background: #0b1626; }
+  .lg-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px 18px;
+    background: radial-gradient(900px 600px at 12% 18%, rgba(46,125,50,0.18), transparent 60%),
+                radial-gradient(800px 600px at 90% 90%, rgba(188,207,0,0.10), transparent 60%),
+                linear-gradient(160deg, #13284a 0%, #0a1424 100%); }
+  .lg-card { width: 100%; max-width: 1020px; display: grid; grid-template-columns: 1.05fr 1fr; background: #fff; box-shadow: 0 30px 70px -20px rgba(0,0,0,0.6); }
+  .lg-brand { position: relative; overflow: hidden; padding: 40px 40px 32px; color: #e6edf7;
+    background: linear-gradient(165deg, #12284a 0%, #0f1f38 55%, #0b182c 100%); display: flex; flex-direction: column; gap: 28px; }
+  .lg-brand::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(#bccf00, #2e7d32); }
+  .lg-diamonds { position: absolute; right: -70px; bottom: -60px; width: 220px; height: 220px; opacity: 0.09; pointer-events: none; }
+  .lg-diamonds span { outline: 1px solid rgba(255,255,255,0.0); }
+  .lg-diamonds span { position: absolute; width: 74px; height: 74px; background: #bccf00; transform: rotate(45deg); }
+  .lg-diamonds span:nth-child(1) { left: 73px; top: 20px; }
+  .lg-diamonds span:nth-child(2) { left: 20px; top: 73px; }
+  .lg-diamonds span:nth-child(3) { left: 126px; top: 73px; }
+  .lg-diamonds span:nth-child(4) { left: 73px; top: 126px; }
+  .lg-brand-top { position: relative; z-index: 1; }
+  .lg-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #bccf00; }
+  .lg-headline { font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.15; font-weight: 700; color: #fff; margin-top: 12px; letter-spacing: -0.01em; }
+  .lg-lede { margin-top: 12px; font-size: 13px; line-height: 1.6; color: #b4c2d6; max-width: 400px; }
+  .lg-route { position: relative; z-index: 1; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); padding: 14px 16px; }
+  .lg-route-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8fa3bf; margin-bottom: 10px; }
+  .lg-route ol { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .lg-route li { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; color: #e6edf7; }
+  .lg-step { width: 20px; height: 20px; flex-shrink: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #0f1f38; background: #bccf00; }
+  .lg-route-note { margin-top: 10px; font-size: 11px; color: #8fa3bf; }
+  .lg-sites { position: relative; z-index: 1; margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+  .lg-sites span { font-size: 11px; font-weight: 600; color: #cdd7e5; padding: 4px 9px; border: 1px solid rgba(255,255,255,0.14); }
+
+  .lg-panel { padding: 36px 40px 22px; display: flex; flex-direction: column; }
+  .lg-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
+  .lg-logo { height: 36px; width: auto; max-width: 160px; object-fit: contain; }
+  .lg-app-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--navy); background: var(--surface-subtle); border: 1px solid var(--border-subtle); padding: 4px 8px; white-space: nowrap; }
+  .lg-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--text-main); margin-top: 22px; }
+  .lg-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; margin-bottom: 18px; }
+  .lg-ms-btn { width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; border: 1px solid var(--navy); transition: background .15s, box-shadow .15s, transform .15s; }
+  .lg-ms-btn:hover { background: #1a365d; box-shadow: 0 8px 20px -8px rgba(15,31,56,0.6); transform: translateY(-1px); }
+  .lg-busy { height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); background: var(--surface-subtle); border: 1px solid var(--border-subtle); }
+  .lg-spinner { width: 14px; height: 14px; border: 2px solid #cbd5e1; border-top-color: var(--green); animation: lg-spin .8s linear infinite; border-radius: 50% !important; }
+  @keyframes lg-spin { to { transform: rotate(360deg); } }
+  .lg-alert { margin-top: 12px; padding: 10px 12px; background: #fff1f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; color: #7f1d1d; font-size: 12px; line-height: 1.5; word-break: break-word; }
+  .lg-alert strong { display: block; color: #991b1b; margin-bottom: 2px; }
+  .lg-alert a { display: inline-block; margin-top: 6px; color: #991b1b; font-weight: 700; }
+  .lg-divider { display: flex; align-items: center; gap: 10px; margin: 24px 0 14px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .lg-divider::before, .lg-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+  .lg-guide { display: flex; flex-direction: column; gap: 10px; }
+  .lg-note { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-subtle); }
+  .lg-note.staff { background: var(--green-subtle); border-color: var(--green-border); border-left: 4px solid var(--green); }
+  .lg-note.ext { background: #fffbeb; border-color: #fde68a; border-left: 4px solid #d97706; }
+  .lg-note-icon { width: 34px; height: 34px; display: grid; place-items: center; background: #fff; }
+  .lg-note.staff .lg-note-icon { color: var(--green-dark); border: 1px solid var(--green-border); }
+  .lg-note.ext .lg-note-icon { color: #b45309; border: 1px solid #fde68a; }
+  .lg-note-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+  .lg-note-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 2px; }
+  .lg-steps { margin-top: 4px; padding-left: 18px; font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+  .lg-steps li { padding-left: 2px; }
+  .lg-steps strong { color: var(--text-main); }
+  .lg-help { margin-top: 16px; font-size: 11.5px; color: var(--text-muted); text-align: center; }
+  .lg-foot { margin-top: auto; padding-top: 16px; font-size: 10.5px; color: var(--text-muted); text-align: center; }
+
+  @media (max-width: 860px) {
+    .lg-card { grid-template-columns: 1fr; max-width: 520px; }
+    .lg-brand { padding: 26px 24px; gap: 16px; }
+    .lg-headline { font-size: 23px; }
+    .lg-route, .lg-sites, .lg-diamonds { display: none; }
+    .lg-panel { padding: 26px 24px 18px; }
+  }
 </style>
 </head>
 <body class="view-login">
@@ -700,36 +769,73 @@ function handleResubmitReturned(id, formData) {
 }
 
   function viewLogin() {
-    const loginSites = ["HQ", "Mayang Mall", "Nu Sentral", "Nu Empire", "The Shore"];
+    const route = ["Site User", "Site Manager", "Center Manager", "HQ Reviewer", "HOD", "HOC"];
+    const msLogo = `<svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>`;
     return `
-      <div class="login-container">
-        <div class="login-box" style="max-width:520px;grid-template-columns:1fr;margin:0 auto;">
-          <div class="login-left-panel" style="border-right:0;min-height:360px;padding:26px 34px;">
-            <div>
-              <div class="login-header-group">
-                <img class="login-logo-img" src="${OFFICIAL_LOGO_URL}" alt="PHB" />
-                <div class="brand-text"><h1>APPROVAL REQUEST (AR)</h1></div>
+      <div class="lg-wrap">
+        <div class="lg-card">
+          <aside class="lg-brand">
+            <div class="lg-diamonds" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="lg-brand-top">
+              <div class="lg-eyebrow">PHB Property Ventures Berhad</div>
+              <h1 class="lg-headline">Requisition approvals,<br>from site to sign-off.</h1>
+              <p class="lg-lede">Submit, review and approve purchase requisitions across the portfolio, with a full approval trail for every request.</p>
+            </div>
+            <div class="lg-route">
+              <div class="lg-route-label">Approval route</div>
+              <ol>${route.map((r, i) => `<li><span class="lg-step">${i + 1}</span>${r}</li>`).join("")}</ol>
+              <div class="lg-route-note">Then CFO or GMD, based on the approval threshold.</div>
+            </div>
+            <div class="lg-sites">${SITES.map(x => `<span>${x}</span>`).join("")}</div>
+          </aside>
+
+          <section class="lg-panel">
+            <div class="lg-panel-head">
+              <img class="lg-logo" src="${OFFICIAL_LOGO_URL}" alt="PHB Property Ventures Berhad" />
+              <span class="lg-app-tag">APPROVAL REQUEST (AR)</span>
+            </div>
+            <h2 class="lg-title">Sign in to the portal</h2>
+            <p class="lg-sub">Use your Microsoft account to continue.</p>
+
+            ${authBusy ? `
+              <div class="lg-busy"><span class="lg-spinner"></span>Checking your sign-in…</div>
+            ` : `
+              <button type="button" class="lg-ms-btn" onclick="signIn()">${msLogo}<span>Sign in with Microsoft</span></button>
+            `}
+
+            ${authMessage ? `<div class="lg-alert"><strong>Can't open the portal</strong>${esc(authMessage)}${authAccount ? `<a href="#" onclick="logout();return false;">Sign in with a different account</a>` : ""}</div>` : ``}
+            ${window.portalUsersLastError ? `<div class="lg-alert"><strong>User list could not be loaded</strong>${esc(window.portalUsersLastError)}</div>` : ``}
+
+            <div class="lg-divider"><span>How to sign in</span></div>
+
+            <div class="lg-guide">
+              <div class="lg-note staff">
+                <div class="lg-note-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>
+                </div>
+                <div>
+                  <div class="lg-note-title">PHB staff</div>
+                  <div class="lg-note-text">Sign in with your company Microsoft account, the same one you use for Outlook and Teams.</div>
+                </div>
               </div>
-              <div class="login-intro">
-                <h3>Requisition Approval Portal</h3>
-                
-              </div>
-              <div id="traditional-login-form" style="margin:18px auto 0;max-width:430px;width:100%;">
-                ${authBusy ? `<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:12px 0;">Checking your sign-in...</div>` : `
-                  <button type="button" class="btn btn-navy" onclick="signIn()" style="width:100%;height:42px;font-size:13px;gap:10px;">
-                    <svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
-                    Sign in with Microsoft
-                  </button>
-                  <div style="margin-top:10px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.5;">Staff: use your company account.<br>External users: use the email address you were invited with. A one-time code will be emailed to you if needed.</div>
-                `}
-                ${authMessage ? `<div style="margin-top:10px;padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;color:#991b1b;font-size:11px;word-break:break-word;text-align:left;">${esc(authMessage)}${authAccount ? ` <a href="#" onclick="logout();return false;" style="color:#991b1b;font-weight:700;">Sign out</a>` : ""}</div>` : ``}
-                ${window.portalUsersLastError ? `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;color:#991b1b;font-size:11px;word-break:break-word;text-align:left;"><strong>Flow 1 error:</strong> ${esc(window.portalUsersLastError)}</div>` : ``}
+              <div class="lg-note ext">
+                <div class="lg-note-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg>
+                </div>
+                <div>
+                  <div class="lg-note-title">External users</div>
+                  <ol class="lg-steps">
+                    <li>Enter the <strong>email address you were invited with</strong>.</li>
+                    <li>Check your inbox for a <strong>code from Microsoft</strong>. Look in spam too.</li>
+                    <li>Enter the code. It expires after <strong>30 minutes</strong>.</li>
+                  </ol>
+                </div>
               </div>
             </div>
-            <div style="font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:14px;">
-              © 2026 Pelaburan Hartanah Berhad 200601013065 (732816-U). All Rights Reserved.
-            </div>
-          </div>
+
+            <p class="lg-help">Not registered or can't sign in? Contact the AR portal administrator.</p>
+            <div class="lg-foot">© 2026 Pelaburan Hartanah Berhad 200601013065 (732816-U). All Rights Reserved.</div>
+          </section>
         </div>
       </div>`;
   }
