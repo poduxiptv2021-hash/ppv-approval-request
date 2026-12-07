@@ -326,8 +326,14 @@ async function startPortal() {
   }
   if (!authAccount) { authBusy = false; render(); return; }
   await loadPortalUsers();
-  const email = String(authAccount.username || "").trim().toLowerCase();
-  const acc = ACCOUNTS.find(a => a.email.toLowerCase() === email);
+  // Match the Microsoft sign-in name (e.g. athira@phb.com.my) or the mailbox address
+  // against either the "Login Email" or the "Email" column of AR Portal Users.
+  const claims = authAccount.idTokenClaims || {};
+  const ids = [authAccount.username, claims.email, claims.upn, claims.preferred_username]
+    .map(v => String(v || "").trim().toLowerCase()).filter(Boolean);
+  const acc = ACCOUNTS.find(a =>
+    ids.includes(String(a.loginEmail || "").toLowerCase()) ||
+    ids.includes(String(a.email || "").toLowerCase()));
   authBusy = false;
   if (!acc) {
     authMessage = ACCOUNTS.length
@@ -455,6 +461,7 @@ function mapPortalUser(u) {
     id: String(u.id || u.email || "").trim(),
     name: u.name || u.userName || u.title || u.email || "Unknown User",
     email: String(u.email || "").trim(),
+    loginEmail: String(u.loginEmail || u.LoginEmail || "").trim(),
     site: fieldValue(u.site, ""),
     department: fieldValue(u.department, ""),
     role: u.role || code,
