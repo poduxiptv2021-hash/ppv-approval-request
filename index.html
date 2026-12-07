@@ -264,6 +264,84 @@ const FLOW_URLS = Object.freeze({
   submitRequest: "https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/e10507c8ae5d472aaa9b613cc49e38f2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=SNA4ypkjABm2W5i_NakGouBILzDLI1LZKzuM3G0yckw",
   approvalAction: "https://defaultcc9afa7759004c388262c226c4c2e2.7d.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/45bb887d16bb4ef29606547d6187b84d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Dh_lK5i_7l_sJE33bBStudAXsf5nBpdNSNjzbuo5bKU"
 });
+// ===== Microsoft sign-in (SSO) settings =====
+// Fill in from your Entra ID App registration.
+const SSO = {
+  tenantId: "cc9afa77-5900-4c38-8262-c226c4c2e27d",
+  clientId: "d20cd71e-fa7f-40b7-8de6-2c61018e463e",
+  // Always the folder address (…/repo/), even if the page was opened as …/repo/index.html
+  redirectUri: window.location.origin + window.location.pathname.replace(/index\.html$/i, "")
+};
+// Keep false until the flow triggers are switched to "Any user in my tenant"
+// and the new trigger URLs are pasted into FLOW_URLS above. Then set to true.
+const SEND_TOKEN_TO_FLOWS = false;
+const FLOW_SCOPES = ["https://service.flow.microsoft.com//.default"];
+let msalApp = null;
+let authAccount = null;
+let authMessage = "";
+let authBusy = true;
+
+async function initAuth() {
+  const msal = await import("https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.11.0/+esm");
+  msalApp = await msal.PublicClientApplication.createPublicClientApplication({
+    auth: {
+      clientId: SSO.clientId,
+      authority: `https://login.microsoftonline.com/${SSO.tenantId}`,
+      redirectUri: SSO.redirectUri
+    },
+    cache: { cacheLocation: "sessionStorage" }
+  });
+  const result = await msalApp.handleRedirectPromise();
+  const account = (result && result.account) || msalApp.getAllAccounts()[0] || null;
+  if (account) msalApp.setActiveAccount(account);
+  return account;
+}
+function signIn() {
+  if (!msalApp) { toast("Sign-in is still loading, please wait"); return; }
+  msalApp.loginRedirect({ scopes: FLOW_SCOPES, prompt: "select_account" });
+}
+async function getFlowToken() {
+  const account = msalApp && msalApp.getActiveAccount();
+  if (!account) throw new Error("Not signed in");
+  try {
+    return (await msalApp.acquireTokenSilent({ scopes: FLOW_SCOPES, account })).accessToken;
+  } catch (e) {
+    await msalApp.acquireTokenRedirect({ scopes: FLOW_SCOPES, account });
+    throw new Error("Redirecting to sign in again...");
+  }
+}
+async function flowHeaders() {
+  const headers = { "Content-Type": "application/json" };
+  if (SEND_TOKEN_TO_FLOWS) headers.Authorization = `Bearer ${await getFlowToken()}`;
+  return headers;
+}
+async function startPortal() {
+  render();
+  try {
+    authAccount = await initAuth();
+  } catch (e) {
+    console.error("Sign-in setup failed", e);
+    authMessage = `Sign-in could not start: ${e.message || e}`;
+    authBusy = false; render(); return;
+  }
+  if (!authAccount) { authBusy = false; render(); return; }
+  await loadPortalUsers();
+  const email = String(authAccount.username || "").trim().toLowerCase();
+  const acc = ACCOUNTS.find(a => a.email.toLowerCase() === email);
+  authBusy = false;
+  if (!acc) {
+    authMessage = ACCOUNTS.length
+      ? `${authAccount.username} is signed in, but this account is not registered in the AR portal. Please contact the administrator.`
+      : `Signed in as ${authAccount.username}, but the portal user list could not be loaded.`;
+    render(); return;
+  }
+  currentUser = acc;
+  S.view = "dash";
+  toast(`Signed in as ${acc.name} (${acc.compactRole})`);
+  render();
+  await loadRequests(false);
+}
+
 const SITES = ["Mayang Mall", "Nu Sentral", "Nu Empire", "The Shore"];
   const DEPTS = ["Operations", "Marketing", "Facilities", "Finance", "Leasing", "Other"];
   const EXP_CATEGORIES = ["OPEX", "CAPEX"];
@@ -280,14 +358,7 @@ const AUTH_KEY = "phbpv_auth_ar_sharepoint_v1";
 const OFFICIAL_LOGO_URL = "https://phbpv.com.my/wp-content/uploads/2025/06/logoreceipt.png";
 let reqs = [];
 let currentUser = null;
-try {
-  const cached = localStorage.getItem(AUTH_KEY);
-  if(cached) {
-    currentUser = JSON.parse(cached);
-    const updatedAcc = ACCOUNTS.find(a => a.id === currentUser.id);
-    if (updatedAcc) currentUser = updatedAcc;
-  }
-} catch(e){}
+try { localStorage.removeItem(AUTH_KEY); } catch(e){}
 
 const S = {
   view: currentUser ? "dash" : "login",
@@ -396,7 +467,7 @@ function mapPortalUser(u) {
 async function callFlow(url, payload) {
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await flowHeaders(),
     body: JSON.stringify(payload)
   });
   const raw = await response.text();
@@ -527,11 +598,13 @@ async function loginAs(accountId) {
 
 function logout() {
   currentUser = null;
-  saveUser();
+  reqs = [];
   S.view = "login";
   S.sel = null;
   S.isEditingReturned = false;
-  render();
+  const account = msalApp && msalApp.getActiveAccount();
+  if (account) msalApp.logoutRedirect({ account, postLogoutRedirectUri: SSO.redirectUri });
+  else render();
 }
 
 const go = (v, id, scope) => {
@@ -627,23 +700,17 @@ function handleResubmitReturned(id, formData) {
                 <h3>Requisition Approval Portal</h3>
                 
               </div>
-              <form id="traditional-login-form" onsubmit="event.preventDefault(); handleCustomLogin();" style="margin:16px auto 0;max-width:430px;width:100%;">
-                <div class="form-group" style="margin-bottom:12px;">
-                  <label for="login-site-select">Site</label>
-                  <select id="login-site-select" onchange="populateLoginNames(this.value)" required style="height:40px;">
-                    ${loginSites.map(site => `<option value="${site}">${site}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <label for="login-account-select">Name</label>
-                  <select id="login-account-select" required style="height:40px;">
-                    ${portalUsersLoading ? `<option value="">Loading users...</option>` : ACCOUNTS.filter(a => a.site === "HQ").map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-navy" style="width:100%;height:40px;font-size:12.5px;">Enter Portal →</button>
-                <button type="button" class="btn btn-secondary" onclick="loadPortalUsers(true)" style="width:100%;height:34px;font-size:11.5px;margin-top:8px;">↻ Refresh Users from SharePoint</button>
-                ${window.portalUsersLastError ? `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;color:#991b1b;border-radius:6px;font-size:11px;word-break:break-word;"><strong>Flow 1 error:</strong> ${esc(window.portalUsersLastError)}</div>` : ``}
-              </form>
+              <div id="traditional-login-form" style="margin:18px auto 0;max-width:430px;width:100%;">
+                ${authBusy ? `<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:12px 0;">Checking your sign-in...</div>` : `
+                  <button type="button" class="btn btn-navy" onclick="signIn()" style="width:100%;height:42px;font-size:13px;gap:10px;">
+                    <svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+                    Sign in with Microsoft
+                  </button>
+                  <div style="margin-top:10px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.5;">Staff: use your company account.<br>External users: use the email address you were invited with. A one-time code will be emailed to you if needed.</div>
+                `}
+                ${authMessage ? `<div style="margin-top:10px;padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;color:#991b1b;font-size:11px;word-break:break-word;text-align:left;">${esc(authMessage)}${authAccount ? ` <a href="#" onclick="logout();return false;" style="color:#991b1b;font-weight:700;">Sign out</a>` : ""}</div>` : ``}
+                ${window.portalUsersLastError ? `<div style="margin-top:8px;padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;color:#991b1b;font-size:11px;word-break:break-word;text-align:left;"><strong>Flow 1 error:</strong> ${esc(window.portalUsersLastError)}</div>` : ``}
+              </div>
             </div>
             <div style="font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:14px;">
               © 2026 Pelaburan Hartanah Berhad 200601013065 (732816-U). All Rights Reserved.
@@ -687,7 +754,6 @@ function renderTopNav() {
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
             <button class="btn btn-secondary" onclick="loadRequests(true)" style="height:28px;padding:0 8px;font-size:11px;">↻ Refresh</button>
-            <button class="btn btn-secondary" onclick="logout()" style="height:28px;padding:0 8px;font-size:11px;">⇄ Switch Role</button>
             <button class="btn btn-secondary" onclick="logout()" style="height:28px;padding:0 8px;font-size:11px;color:#dc2626;">Log Out</button>
           </div>
         </div>
@@ -1651,7 +1717,7 @@ function bindEvents() {
 
         const response = await fetch(FLOW_URLS.submitRequest, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: await flowHeaders(),
           body: JSON.stringify(payload)
         });
 
@@ -1715,9 +1781,7 @@ function bindEvents() {
     };  }
 }
 
-render();
-loadPortalUsers();
-if (currentUser) loadRequests(false);
+startPortal();
 </script>
 </body>
 </html>
