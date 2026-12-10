@@ -878,16 +878,18 @@ function viewDash() {
   const ok = visible.filter(r => r.status === "Approved");
   const ret = [];
   const rej = visible.filter(r => r.status === "Rejected");
+  // Rejected requests are closed and are not counted in totals or charts
+  const active = visible.filter(r => r.status !== "Rejected");
   const ov = p.filter(r => age(r) > SLA);
   const sum = l => l.reduce((s, r) => s + r.amount, 0);
-  const totalVal = sum(visible);
+  const totalVal = sum(active);
   const totalApprovedVal = sum(ok);
   const myQueue = getUserActionQueue();
   const isHQ = currentUser.roleType === "hq";
   const siteListToDisplay = isHQ ? SITES : [currentUser.site];
 
-  let categoryReqs = visible;
-  if (isHQ && S.categorySiteFilter && S.categorySiteFilter !== "All") categoryReqs = visible.filter(r => r.site === S.categorySiteFilter);
+  let categoryReqs = active;
+  if (isHQ && S.categorySiteFilter && S.categorySiteFilter !== "All") categoryReqs = active.filter(r => r.site === S.categorySiteFilter);
   const categoryTotalVal = sum(categoryReqs);
   const displayStages = ["Site User", "Site Manager", "Center Manager", "HQ Reviewer", "HOD", "HOC", "CFO", "GMD"];
 
@@ -900,8 +902,8 @@ function viewDash() {
     <div class="metrics-grid">
       <div class="card metric-card accent-navy">
         <div class="caption"><span>Total Requisitions</span><span style="font-size:9.5px;padding:1px 5px;background:var(--surface-subtle);color:var(--text-muted);font-weight:700;">${isHQ ? 'PORTFOLIO' : 'SITE ONLY'}</span></div>
-        <div class="val">${visible.length}</div>
-        <div class="sub-val">Total value: ${rm(totalVal)}</div>
+        <div class="val">${active.length}</div>
+        <div class="sub-val">Total value: ${rm(totalVal)}${rej.length ? ` · excl. ${rej.length} rejected (${rm(sum(rej))})` : ""}</div>
       </div>
       <div class="card metric-card accent-amber">
         <div class="caption"><span>Pending Review</span><span style="font-size:9.5px;padding:1px 5px;background:#fef3c7;color:#b45309;font-weight:700;">ACTIVE QUEUE</span></div>
@@ -923,7 +925,7 @@ function viewDash() {
       <div class="analytics-stacked-left">
         <section class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
-            <div><h3>${isHQ ? 'Property Asset Breakdown' : `${esc(currentUser.site)} Summary`}</h3><p class="card-desc" style="margin-bottom:0;">Distribution of requisitioned vs approved value by mall.</p></div>
+            <div><h3>${isHQ ? 'Property Asset Breakdown' : `${esc(currentUser.site)} Summary`}</h3><p class="card-desc" style="margin-bottom:0;">Distribution of requisitioned vs approved value by mall (excludes rejected).</p></div>
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="card-legend-badge"><span class="legend-indicator req"></span> Total Requisition</span>
               <span class="card-legend-badge"><span class="legend-indicator app"></span> Approved Value</span>
@@ -935,7 +937,7 @@ function viewDash() {
           </div>
           <div class="card-inner-scroll" style="margin-top:4px;">
             ${siteListToDisplay.map(s => {
-              const siteReqs = visible.filter(r => r.site === s);
+              const siteReqs = active.filter(r => r.site === s);
               const reqTotal = sum(siteReqs);
               const appTotal = sum(siteReqs.filter(r => r.status === "Approved"));
               const pctOfTotal = totalVal > 0 ? (reqTotal / totalVal) * 100 : 0;
@@ -962,7 +964,7 @@ function viewDash() {
         </section>
         <section class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-            <div><h3>Expenditure Category</h3><p class="card-desc" style="margin-bottom:0;">Spending breakdown by expenditure category.</p></div>
+            <div><h3>Expenditure Category</h3><p class="card-desc" style="margin-bottom:0;">Spending breakdown by expenditure category (excludes rejected).</p></div>
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="card-legend-badge"><span class="legend-indicator req"></span> Total Requisition</span>
               <span class="card-legend-badge"><span class="legend-indicator app"></span> Approved Value</span>
