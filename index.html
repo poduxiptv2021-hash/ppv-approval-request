@@ -460,6 +460,8 @@ const saveUser = () => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const rm = n => "RM " + Number(n || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Budget Allocation is free text now; older records that hold just a number still show as RM
+const budgetText = v => { const t = String(v ?? "").trim(); return /^\d+(\.\d+)?$/.test(t) ? rm(t) : t; };
 const fd = s => s ? new Date(s + "T00:00:00").toLocaleDateString("en-MY", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 const iso = () => new Date().toISOString().slice(0, 10);
 const nowTime = () => new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
@@ -632,7 +634,7 @@ function mapRequest(r) {
     pj: r.procurementJustification || r.pj || "",
     purpose: r.businessPurpose || r.purpose || "",
     amount: Number(r.estimatedAmount || r.amount || 0),
-    budgetAllocation: Number(r.budgetAllocation || 0),
+    budgetAllocation: String(r.budgetAllocation ?? "").trim(),
     quotations: parseJsonArray(r.quotations || r.quotationsJson || r.quotationsJSON),
     status: fieldValue(r.status, "Pending"),
     stage: fieldValue(r.currentStage, r.stage || "Site Manager"),
@@ -1250,7 +1252,7 @@ function viewNew() {
             <div class="form-group full"><label>Subject / Short Title*</label><input name="subject" required maxlength="90" placeholder="e.g. Common Area Directional Signage Replacement"></div>
             <div class="form-group"><label>Expenditure Category*</label><select name="type" required><option value="">Select Category...</option>${EXP_CATEGORIES.map(d => `<option>${d}</option>`).join("")}</select></div>
             <div class="form-group"><label>Estimated Value (RM)*</label><input id="amt" name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
-            <div class="form-group full"><label>Budget Allocation (RM)*</label><input id="budget-allocation" name="budgetAllocation" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+            <div class="form-group full"><label>Budget Allocation*</label><textarea id="budget-allocation" name="budgetAllocation" rows="6" required placeholder="e.g.&#10;C1.8 (Marketing &amp; Advertising Fees)&#10;Budget Allocation 2027: RM1,358,000&#10;Total usage: RM15,000&#10;Balance: RM1,358,000 – RM15,000 = RM1,343,000"></textarea><div style="font-size:10.5px;color:var(--text-muted);">State the budget code, the yearly allocation, the amount used and the balance.</div></div>
             <div class="form-group full"><label>Business Justification &amp; Purpose*</label><textarea name="purpose" rows="7" required placeholder="Describe the operational need, business objective, urgency..."></textarea></div>
           </div>
           <div class="form-section-title"><span>(3)</span> Procurement Method &amp; Documentation</div>
@@ -1343,12 +1345,15 @@ function viewDet() {
                   <div class="kv-item"><span class="kv-label">Submitted Date</span><span class="kv-val">${fd(r.date)}</span></div>
                   <div class="kv-item"><span class="kv-label">Expenditure Category</span><span class="kv-val" style="color:var(--navy);font-weight:700;">${esc(r.type)}</span></div>
                   <div class="kv-item"><span class="kv-label">Estimated Value</span><span class="kv-val" style="color:var(--green-dark);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;">${rm(r.amount)}</span></div>
-                  <div class="kv-item"><span class="kv-label">Budget Allocation</span><span class="kv-val" style="font-family:'Space Grotesk',sans-serif;font-weight:700;">${rm(r.budgetAllocation)}</span></div>
                   <div class="kv-item"><span class="kv-label">Pending Party</span><span class="kv-val" style="font-weight:700;color:${isReturned ? '#1d4ed8' : isRejected ? 'var(--status-rejected-txt)' : 'var(--text-main)'};">${isReturned ? 'Site User (Returned)' : isRejected ? 'Closed (Rejected)' : (WHO[r.stage] || r.stage)}</span></div>
                   <div class="kv-item"><span class="kv-label">Procurement Method</span><span class="kv-val">${esc(r.procurement || "Quotation")}</span></div>
                   <div class="kv-item"><span class="kv-label">Supporting Evidence</span><span class="kv-val">${r.file ? `<a href="${esc(r.file)}" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700;text-decoration:underline;">View Document ↗</a>` : "None attached"}</span></div>
                   <div class="kv-item"><span class="kv-label">Property Asset</span><span class="kv-val">${esc(r.site)} (${esc(r.department)})</span></div>
                   <div class="kv-item full" style="margin-top:4px;">
+                    <span class="kv-label">Budget Allocation</span>
+                    <div class="kv-val desc" style="white-space:pre-wrap;">${esc(budgetText(r.budgetAllocation) || "—")}</div>
+                  </div>
+                  <div class="kv-item full">
                     <span class="kv-label">Business Justification &amp; Purpose</span>
                     <div class="kv-val desc">${esc(r.purpose)}</div>
                   </div>
@@ -1647,8 +1652,8 @@ function printRecordPDF() {
     <div class="top"><div><h1>${esc(r.id)} · ${esc(r.subject)}</h1><div class="sub">${esc(r.site)} · ${esc(r.department)} · Submitted on ${fd(r.date)} at ${esc(r.submittedTime || "09:00:00 AM")}</div></div><div class="brand"><div><strong>PHB PROPERTY VENTURES BERHAD</strong><br>Purchase Requisition Approval Portal<br><span class="status">${esc(overall)}</span></div><img class="pdf-logo" src="${OFFICIAL_LOGO_URL}" alt="PHBPV logo"></div></div>
     <div class="section"><h2>Requisition Details</h2><div class="grid">
       <div class="field requester-line"><span class="label">Requester</span><span class="value">${esc(r.requester)}</span></div><div class="field"><span class="label">Official Email</span><span class="value">${esc(r.email || "-")}</span></div><div class="field"><span class="label">Submitted Date & Time</span><span class="value">${fd(r.date)} · ${esc(r.submittedTime || "09:00:00 AM")}</span></div><div class="field"><span class="label">Status / Pending Party</span><span class="value">${esc(r.status)} · ${esc(r.status === "Pending" ? (WHO[r.stage] || r.stage) : "-")}</span></div>
-      <div class="field"><span class="label">Expenditure Category</span><span class="value">${esc(r.type)}</span></div><div class="field"><span class="label">Estimated Value</span><span class="value">${rm(r.amount)}</span></div><div class="field"><span class="label">Budget Allocation</span><span class="value">${rm(r.budgetAllocation)}</span></div><div class="field"><span class="label">Procurement Method</span><span class="value">${esc(r.procurement)}</span></div><div class="field"><span class="label">Property Asset</span><span class="value">${esc(r.site)} (${esc(r.department)})</span></div>
-    </div><div class="just"><span class="label">Business Justification & Purpose</span>${esc(r.purpose || "-")}</div></div>
+      <div class="field"><span class="label">Expenditure Category</span><span class="value">${esc(r.type)}</span></div><div class="field"><span class="label">Estimated Value</span><span class="value">${rm(r.amount)}</span></div><div class="field"><span class="label">Procurement Method</span><span class="value">${esc(r.procurement)}</span></div><div class="field wide" style="border-right:0;"><span class="label">Property Asset</span><span class="value">${esc(r.site)} (${esc(r.department)})</span></div>
+    </div><div class="just" style="min-height:0;border-bottom:1px solid #e2e8f0;white-space:pre-wrap;"><span class="label">Budget Allocation</span>${esc(budgetText(r.budgetAllocation) || "-")}</div><div class="just"><span class="label">Business Justification & Purpose</span>${esc(r.purpose || "-")}</div></div>
     <div class="section"><h2>Quotations Received</h2>${quotationDisplayTable(r.quotations)}<div class="just proc-just"><span class="label">Procurement Justification and Recommendation</span>${esc(r.pj || "-")}</div></div>
     <div class="section approval-trail"><h2>Approval Trail & Remarks</h2><table><thead><tr><th>Stage</th><th>Action By</th><th>Date & Time</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${auditRows}</tbody></table></div>
     <div class="foot"><span>Overall Workflow Status: <strong>${esc(overall)}</strong></span><span>Generated on ${new Date().toLocaleString("en-MY")}</span></div>
@@ -1771,9 +1776,9 @@ function bindEvents() {
       const originalLabel = submitButton ? submitButton.textContent : "Submit Requisition";
       const m = new FormData(nf);
       const amt = Number(m.get("amount"));
-      const budgetAllocation = Number(m.get("budgetAllocation"));
+      const budgetAllocation = String(m.get("budgetAllocation") || "").trim();
       if (!(amt > 0)) { toast("Enter a valid estimated value"); return; }
-      if (!(budgetAllocation >= 0)) { toast("Enter a valid budget allocation"); return; }
+      if (!budgetAllocation) { toast("Enter the budget allocation details"); return; }
 
       const quotations = collectQuotations(nf);
       if (!quotations.length) {
